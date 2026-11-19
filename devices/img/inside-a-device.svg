@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 440" width="880" height="440" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>What every device has: registers, a controller, a DMA engine, an internal buffer and the medium</title>
+  <defs>
+    <marker id="thin" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="thick" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f5f99"/>
+    </marker>
+    <marker id="irq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="440" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <!-- CPU: a chip with pins -->
+  <g stroke="#94a3b8" stroke-width="3">
+    <line x1="62" y1="52" x2="62" y2="62"/><line x1="86" y1="52" x2="86" y2="62"/><line x1="110" y1="52" x2="110" y2="62"/><line x1="134" y1="52" x2="134" y2="62"/><line x1="158" y1="52" x2="158" y2="62"/>
+    <line x1="62" y1="168" x2="62" y2="178"/><line x1="86" y1="168" x2="86" y2="178"/><line x1="110" y1="168" x2="110" y2="178"/><line x1="134" y1="168" x2="134" y2="178"/><line x1="158" y1="168" x2="158" y2="178"/>
+    <line x1="30" y1="80" x2="40" y2="80"/><line x1="30" y1="104" x2="40" y2="104"/><line x1="30" y1="128" x2="40" y2="128"/><line x1="30" y1="152" x2="40" y2="152"/>
+    <line x1="180" y1="80" x2="190" y2="80"/><line x1="180" y1="104" x2="190" y2="104"/><line x1="180" y1="128" x2="190" y2="128"/><line x1="180" y1="152" x2="190" y2="152"/>
+  </g>
+  <rect x="40" y="62" width="140" height="106" rx="8" fill="#dbeafe" stroke="#2f5f99" stroke-width="2"/>
+  <text x="110" y="108" text-anchor="middle" font-size="20" font-weight="600" fill="#1e293b">CPU</text>
+  <text x="110" y="132" text-anchor="middle" font-size="14" fill="#334155">runs the kernel</text>
+  <!-- RAM: a memory module with chips -->
+  <rect x="30" y="292" width="220" height="64" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+  <g fill="#86efac" stroke="#15803d">
+    <rect x="42" y="302" width="36" height="26" rx="2"/><rect x="88" y="302" width="36" height="26" rx="2"/>
+    <rect x="156" y="302" width="36" height="26" rx="2"/><rect x="202" y="302" width="36" height="26" rx="2"/>
+  </g>
+  <g stroke="#ca8a04" stroke-width="3">
+    <line x1="44" y1="350" x2="44" y2="356"/><line x1="56" y1="350" x2="56" y2="356"/><line x1="68" y1="350" x2="68" y2="356"/><line x1="80" y1="350" x2="80" y2="356"/><line x1="92" y1="350" x2="92" y2="356"/><line x1="104" y1="350" x2="104" y2="356"/><line x1="116" y1="350" x2="116" y2="356"/>
+    <line x1="164" y1="350" x2="164" y2="356"/><line x1="176" y1="350" x2="176" y2="356"/><line x1="188" y1="350" x2="188" y2="356"/><line x1="200" y1="350" x2="200" y2="356"/><line x1="212" y1="350" x2="212" y2="356"/><line x1="224" y1="350" x2="224" y2="356"/><line x1="236" y1="350" x2="236" y2="356"/>
+  </g>
+  <text x="140" y="344" text-anchor="middle" font-size="16" font-weight="600" fill="#1e293b">RAM</text>
+  <text x="140" y="378" text-anchor="middle" font-size="13" fill="#334155">passive: only answers reads and writes</text>
+  <!-- the device: a card with an edge connector -->
+  <rect x="330" y="36" width="420" height="320" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <g fill="#facc15" stroke="#ca8a04">
+    <rect x="322" y="56" width="10" height="16" rx="2"/><rect x="322" y="122" width="10" height="16" rx="2"/><rect x="322" y="186" width="10" height="16" rx="2"/>
+    <rect x="322" y="246" width="10" height="16" rx="2"/><rect x="322" y="310" width="10" height="16" rx="2"/><rect x="322" y="332" width="10" height="16" rx="2"/>
+  </g>
+  <text x="540" y="62" text-anchor="middle" font-size="16" font-weight="600" fill="#1e293b">A device (a network card, an SSD, ...)</text>
+  <!-- registers -->
+  <g fill="#ffffff" stroke="#475569">
+    <rect x="360" y="88" width="30" height="30"/><rect x="390" y="88" width="30" height="30"/><rect x="420" y="88" width="30" height="30"/><rect x="450" y="88" width="30" height="30"/>
+  </g>
+  <text x="420" y="138" text-anchor="middle" font-size="14" font-weight="600" fill="#1e293b">Registers</text>
+  <text x="420" y="156" text-anchor="middle" font-size="12" fill="#334155">the kernel writes commands here</text>
+  <!-- controller -->
+  <g stroke="#94a3b8" stroke-width="3">
+    <line x1="582" y1="80" x2="582" y2="88"/><line x1="606" y1="80" x2="606" y2="88"/><line x1="630" y1="80" x2="630" y2="88"/><line x1="654" y1="80" x2="654" y2="88"/>
+    <line x1="582" y1="170" x2="582" y2="178"/><line x1="606" y1="170" x2="606" y2="178"/><line x1="630" y1="170" x2="630" y2="178"/><line x1="654" y1="170" x2="654" y2="178"/>
+  </g>
+  <rect x="566" y="88" width="104" height="82" rx="6" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+  <text x="618" y="122" text-anchor="middle" font-size="15" font-weight="600" fill="#1e293b">Controller</text>
+  <text x="618" y="140" text-anchor="middle" font-size="12" fill="#334155">a small processor</text>
+  <text x="618" y="156" text-anchor="middle" font-size="12" fill="#334155">running firmware</text>
+  <!-- DMA engine -->
+  <rect x="360" y="248" width="130" height="62" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+  <text x="425" y="275" text-anchor="middle" font-size="15" font-weight="600" fill="#1e293b">DMA engine</text>
+  <text x="425" y="294" text-anchor="middle" font-size="12" fill="#334155">reads and writes RAM</text>
+  <!-- internal buffer -->
+  <rect x="566" y="248" width="104" height="62" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+  <text x="618" y="275" text-anchor="middle" font-size="14" font-weight="600" fill="#1e293b">Internal</text>
+  <text x="618" y="293" text-anchor="middle" font-size="14" font-weight="600" fill="#1e293b">buffer</text>
+  <!-- the medium -->
+  <circle cx="814" cy="279" r="44" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <circle cx="814" cy="279" r="8" fill="#ffffff" stroke="#b45309"/>
+  <text x="814" y="226" text-anchor="middle" font-size="14" font-weight="600" fill="#1e293b">The medium</text>
+  <text x="814" y="342" text-anchor="middle" font-size="12" fill="#334155">cable, flash chips</text>
+  <text x="814" y="357" text-anchor="middle" font-size="12" fill="#334155">or disk platters</text>
+  <!-- commands and addresses -->
+  <line x1="192" y1="103" x2="356" y2="103" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <text x="272" y="92" text-anchor="middle" font-size="13" fill="#1e293b">commands, addresses</text>
+  <line x1="482" y1="103" x2="562" y2="118" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <path d="M 590 180 L 590 214 L 470 214 L 470 244" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <text x="530" y="208" text-anchor="middle" font-size="12" fill="#334155">what to move, where</text>
+  <!-- data -->
+  <line x1="356" y1="290" x2="256" y2="318" stroke="#2f5f99" stroke-width="6" marker-start="url(#thick)" marker-end="url(#thick)"/>
+  <text x="290" y="290" text-anchor="middle" font-size="13" font-weight="600" fill="#2f5f99">data (DMA)</text>
+  <line x1="496" y1="279" x2="560" y2="279" stroke="#2f5f99" stroke-width="6" marker-start="url(#thick)" marker-end="url(#thick)"/>
+  <line x1="676" y1="279" x2="766" y2="279" stroke="#2f5f99" stroke-width="6" marker-start="url(#thick)" marker-end="url(#thick)"/>
+  <!-- interrupt -->
+  <path d="M 650 180 L 650 228 L 120 228 L 120 182" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#irq)"/>
+  <text x="250" y="222" text-anchor="middle" font-size="13" fill="#b45309">interrupt: "done"</text>
+  <!-- legend -->
+  <g font-size="13" fill="#1e293b">
+    <line x1="40" y1="414" x2="90" y2="414" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+    <text x="100" y="418">commands and addresses</text>
+    <line x1="300" y1="414" x2="350" y2="414" stroke="#2f5f99" stroke-width="6" marker-end="url(#thick)"/>
+    <text x="362" y="418">data</text>
+    <line x1="430" y1="414" x2="480" y2="414" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#irq)"/>
+    <text x="492" y="418">interrupt</text>
+  </g>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="440" viewBox="0 0 760 440" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect width="760" height="440" fill="#ffffff"/>
+  <!-- Guest -->
+  <rect x="20" y="40" width="720" height="100" fill="#dbeafe" stroke="#334155"/>
+  <text x="30" y="58" fill="#334155">Guest</text>
+  <rect x="60" y="72" width="220" height="50" fill="#fed7aa" stroke="#334155"/>
+  <text x="170" y="94" text-anchor="middle">nvme driver</text>
+  <text x="170" y="111" text-anchor="middle" font-size="11">(the standard NVMe driver)</text>
+  <rect x="480" y="72" width="220" height="50" fill="#ffffff" stroke="#334155"/>
+  <text x="590" y="94" text-anchor="middle">guest memory</text>
+  <text x="590" y="111" text-anchor="middle" font-size="11">(data buffers)</text>
+  <!-- Hypervisor -->
+  <rect x="20" y="170" width="720" height="60" fill="#f1f5f9" stroke="#334155"/>
+  <text x="140" y="188" fill="#334155">Hypervisor (and dom0 on Xen)</text>
+  <text x="380" y="214" text-anchor="middle" fill="#64748b">sets up the device, then stays out of the data path</text>
+  <!-- Hardware -->
+  <rect x="20" y="260" width="720" height="130" fill="#e2e8f0" stroke="#334155"/>
+  <text x="30" y="278" fill="#334155">Hardware</text>
+  <rect x="60" y="290" width="420" height="85" fill="#ffffff" stroke="#334155"/>
+  <text x="70" y="371" font-size="12" fill="#334155">NVMe controllers (on Nitro: the Nitro card)</text>
+  <rect x="75" y="318" width="90" height="40" fill="#fed7aa" stroke="#334155"/>
+  <text x="120" y="343" text-anchor="middle">volume 1</text>
+  <rect x="175" y="318" width="90" height="40" fill="#f1f5f9" stroke="#334155"/>
+  <text x="220" y="343" text-anchor="middle" fill="#64748b">volume 2</text>
+  <rect x="275" y="318" width="90" height="40" fill="#f1f5f9" stroke="#334155"/>
+  <text x="320" y="343" text-anchor="middle" fill="#64748b">volume 3</text>
+  <rect x="375" y="318" width="90" height="40" fill="#fecaca" stroke="#334155"/>
+  <text x="420" y="343" text-anchor="middle">control</text>
+  <rect x="520" y="290" width="200" height="85" fill="#fef9c3" stroke="#334155"/>
+  <text x="620" y="320" text-anchor="middle" font-weight="bold">IOMMU (VT-d)</text>
+  <text x="620" y="338" text-anchor="middle" font-size="11">guest physical address</text>
+  <text x="620" y="352" text-anchor="middle" font-size="11">→ host physical address</text>
+  <!-- ① driver -> volume 1 -->
+  <line x1="120" y1="122" x2="120" y2="316" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <text x="128" y="158" font-size="12">① driver puts NVMe commands in its queues</text>
+  <!-- ② DMA through the IOMMU -->
+  <line x1="480" y1="332" x2="518" y2="332" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="620" y1="290" x2="620" y2="124" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <text x="612" y="158" font-size="12" text-anchor="end">② controller moves data by DMA</text>
+  <!-- setup only -->
+  <line x1="420" y1="230" x2="420" y2="316" stroke="#64748b" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#a)"/>
+  <text x="428" y="250" font-size="11" fill="#64748b">setup only</text>
+  <text x="380" y="415" text-anchor="middle" font-size="12" fill="#475569">On Nitro: remote EBS volumes and local instance store both appear to the guest as NVMe.</text>
+</svg>

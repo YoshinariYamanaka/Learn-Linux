@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 292" width="880" height="292" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Inside a network card</title>
+  <defs>
+    <marker id="thin" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <marker id="thick" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f5f99"/></marker>
+    <marker id="irq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="292" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <rect x="20" y="118" width="160" height="64" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+  <rect x="32" y="128" width="26" height="26" rx="2" fill="#86efac" stroke="#15803d"/>
+  <rect x="68" y="128" width="26" height="26" rx="2" fill="#86efac" stroke="#15803d"/>
+  <rect x="105" y="128" width="26" height="26" rx="2" fill="#86efac" stroke="#15803d"/>
+  <rect x="142" y="128" width="26" height="26" rx="2" fill="#86efac" stroke="#15803d"/>
+  <g stroke="#ca8a04" stroke-width="3"><line x1="34" y1="176" x2="34" y2="182"/><line x1="46" y1="176" x2="46" y2="182"/><line x1="58" y1="176" x2="58" y2="182"/><line x1="70" y1="176" x2="70" y2="182"/><line x1="82" y1="176" x2="82" y2="182"/><line x1="94" y1="176" x2="94" y2="182"/><line x1="106" y1="176" x2="106" y2="182"/><line x1="118" y1="176" x2="118" y2="182"/><line x1="130" y1="176" x2="130" y2="182"/><line x1="142" y1="176" x2="142" y2="182"/><line x1="154" y1="176" x2="154" y2="182"/></g>
+  <text x="100.0" y="170" text-anchor="middle" font-size="15" font-weight="600" fill="#1e293b">RAM</text>
+  <text x="100" y="206" text-anchor="middle" font-size="12" fill="#334155">packet buffers in RAM</text>
+  <rect x="230" y="40" width="490" height="200" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <rect x="222" y="70" width="10" height="14" rx="2" fill="#facc15" stroke="#ca8a04"/>
+  <rect x="222" y="190" width="10" height="14" rx="2" fill="#facc15" stroke="#ca8a04"/>
+  <text x="475.0" y="64" text-anchor="middle" font-size="15" font-weight="600" fill="#1e293b">A network card</text>
+  <rect x="252" y="110" width="96" height="64" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+  <text x="300.0" y="147.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1e293b">DMA engine</text>
+  <rect x="380" y="110" width="92" height="64" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+  <text x="426.0" y="139.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1e293b">Packet</text>
+  <text x="426.0" y="156.0" text-anchor="middle" font-size="13" fill="#334155">buffer</text>
+  <rect x="504" y="110" width="84" height="64" rx="8" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+  <text x="546.0" y="139.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1e293b">MAC</text>
+  <text x="546.0" y="156.0" text-anchor="middle" font-size="13" fill="#334155">frames</text>
+  <rect x="620" y="110" width="84" height="64" rx="8" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+  <text x="662.0" y="139.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1e293b">PHY</text>
+  <text x="662.0" y="156.0" text-anchor="middle" font-size="13" fill="#334155">signals</text>
+  <path d="M 184 142 L 248 142" fill="none" stroke="#2f5f99" stroke-width="6" marker-start="url(#thick)" marker-end="url(#thick)"/>
+  <path d="M 352 142 L 376 142" fill="none" stroke="#2f5f99" stroke-width="6" marker-start="url(#thick)" marker-end="url(#thick)"/>
+  <path d="M 476 142 L 500 142" fill="none" stroke="#2f5f99" stroke-width="6" marker-start="url(#thick)" marker-end="url(#thick)"/>
+  <path d="M 592 142 L 616 142" fill="none" stroke="#2f5f99" stroke-width="6" marker-start="url(#thick)" marker-end="url(#thick)"/>
+  <path d="M 708 142 L 752 142" fill="none" stroke="#2f5f99" stroke-width="6" marker-start="url(#thick)" marker-end="url(#thick)"/>
+  <ellipse cx="810" cy="142" rx="52" ry="34" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <text x="810" y="147" text-anchor="middle" font-size="14" font-weight="600" fill="#1e293b">Network</text>
+  <text x="214" y="128" text-anchor="middle" font-size="12" font-weight="600" fill="#2f5f99">DMA</text>
+  <path d="M 220 270 L 270 270" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <text x="280" y="274" text-anchor="start" font-size="13" fill="#1e293b">commands and addresses</text>
+  <path d="M 450 270 L 500 270" stroke="#2f5f99" stroke-width="6" marker-end="url(#thick)"/>
+  <text x="512" y="274" text-anchor="start" font-size="13" fill="#1e293b">data</text>
+  <path d="M 570 270 L 620 270" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#irq)"/>
+  <text x="630" y="274" text-anchor="start" font-size="13" fill="#1e293b">interrupt</text>
+</svg>

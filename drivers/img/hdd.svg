@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 322" width="880" height="322" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Inside a SATA hard disk, and its host controller</title>
+  <defs>
+    <marker id="thin" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" fill="#475569"/></marker>
+    <marker id="thick" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f5f99"/></marker>
+    <marker id="irq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="322" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <rect x="20" y="128" width="160" height="64" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+  <rect x="32" y="138" width="26" height="26" rx="2" fill="#86efac" stroke="#15803d"/>
+  <rect x="68" y="138" width="26" height="26" rx="2" fill="#86efac" stroke="#15803d"/>
+  <rect x="105" y="138" width="26" height="26" rx="2" fill="#86efac" stroke="#15803d"/>
+  <rect x="142" y="138" width="26" height="26" rx="2" fill="#86efac" stroke="#15803d"/>
+  <g stroke="#ca8a04" stroke-width="3"><line x1="34" y1="186" x2="34" y2="192"/><line x1="46" y1="186" x2="46" y2="192"/><line x1="58" y1="186" x2="58" y2="192"/><line x1="70" y1="186" x2="70" y2="192"/><line x1="82" y1="186" x2="82" y2="192"/><line x1="94" y1="186" x2="94" y2="192"/><line x1="106" y1="186" x2="106" y2="192"/><line x1="118" y1="186" x2="118" y2="192"/><line x1="130" y1="186" x2="130" y2="192"/><line x1="142" y1="186" x2="142" y2="192"/><line x1="154" y1="186" x2="154" y2="192"/></g>
+  <text x="100.0" y="180" text-anchor="middle" font-size="15" font-weight="600" fill="#1e293b">RAM</text>
+  <g stroke="#94a3b8" stroke-width="3"><line x1="258" y1="110" x2="258" y2="118"/><line x1="299" y1="110" x2="299" y2="118"/><line x1="339" y1="110" x2="339" y2="118"/><line x1="380" y1="110" x2="380" y2="118"/><line x1="258" y1="202" x2="258" y2="210"/><line x1="299" y1="202" x2="299" y2="210"/><line x1="339" y1="202" x2="339" y2="210"/><line x1="380" y1="202" x2="380" y2="210"/></g>
+  <rect x="244" y="118" width="150" height="84" rx="6" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+  <text x="319.0" y="149.0" text-anchor="middle" font-size="13" font-weight="600" fill="#1e293b">SATA host controller</text>
+  <text x="319.0" y="165.0" text-anchor="middle" font-size="12" fill="#334155">AHCI, a PCIe device</text>
+  <text x="319.0" y="181.0" text-anchor="middle" font-size="12" fill="#334155">does the DMA</text>
+  <path d="M 184 160 L 238 160" fill="none" stroke="#2f5f99" stroke-width="6" marker-start="url(#thick)" marker-end="url(#thick)"/>
+  <rect x="440" y="40" width="420" height="230" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="650" y="64" text-anchor="middle" font-size="15" font-weight="600" fill="#1e293b">A hard disk</text>
+  <g stroke="#94a3b8" stroke-width="3"><line x1="476" y1="110" x2="476" y2="118"/><line x1="507" y1="110" x2="507" y2="118"/><line x1="537" y1="110" x2="537" y2="118"/><line x1="568" y1="110" x2="568" y2="118"/><line x1="476" y1="188" x2="476" y2="196"/><line x1="507" y1="188" x2="507" y2="196"/><line x1="537" y1="188" x2="537" y2="196"/><line x1="568" y1="188" x2="568" y2="196"/></g>
+  <rect x="462" y="118" width="120" height="70" rx="6" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+  <text x="522.0" y="150.0" text-anchor="middle" font-size="13" font-weight="600" fill="#1e293b">Disk controller</text>
+  <text x="522.0" y="166.0" text-anchor="middle" font-size="12" fill="#334155">firmware</text>
+  <rect x="472" y="210" width="100" height="38" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+  <text x="522" y="233" text-anchor="middle" font-size="13" font-weight="600" fill="#1e293b">Cache</text>
+  <line x1="522" y1="196" x2="522" y2="210" stroke="#475569" stroke-width="2"/>
+  <circle cx="760" cy="160" r="78" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <circle cx="760" cy="160" r="50" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 4"/>
+  <circle cx="760" cy="160" r="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <circle cx="632" cy="236" r="9" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+  <line x1="632" y1="236" x2="726" y2="128" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+  <rect x="720" y="120" width="12" height="12" fill="#475569"/>
+  <text x="760" y="256" text-anchor="middle" font-size="12" fill="#334155">spinning platters</text>
+  <text x="640" y="120" text-anchor="middle" font-size="12" fill="#334155">head on an arm</text>
+  <path d="M 398 160 L 456 160" fill="none" stroke="#2f5f99" stroke-width="6" marker-start="url(#thick)" marker-end="url(#thick)"/>
+  <text x="427" y="140" text-anchor="middle" font-size="12" font-weight="600" fill="#2f5f99">SATA</text>
+  <text x="427" y="186" text-anchor="middle" font-size="12" fill="#334155">cable</text>
+  <path d="M 586 152 L 714 128" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <path d="M 220 300 L 270 300" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <text x="280" y="304" text-anchor="start" font-size="13" fill="#1e293b">commands and addresses</text>
+  <path d="M 450 300 L 500 300" stroke="#2f5f99" stroke-width="6" marker-end="url(#thick)"/>
+  <text x="512" y="304" text-anchor="start" font-size="13" fill="#1e293b">data</text>
+  <path d="M 570 300 L 620 300" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#irq)"/>
+  <text x="630" y="304" text-anchor="start" font-size="13" fill="#1e293b">interrupt</text>
+</svg>

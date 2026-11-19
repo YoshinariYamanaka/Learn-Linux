@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 666" width="880" height="666" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>GPT on disk A: the disk, its first 34 sectors one below the other with their contents, entry 1 field by field, and where GRUB is</title>
+  <defs>
+    <marker id="thin" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <marker id="thick" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f5f99"/></marker>
+    <marker id="irq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="666" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="16" y="26" text-anchor="start" font-size="13.5" font-weight="600" fill="#2f5f99">GPT on disk A: what is in its first 34 sectors, and where GRUB is</text>
+  <text x="16" y="44" text-anchor="start" font-size="10.5" fill="#334155">nvme0n1, 8 GiB, sectors of 512 bytes. Above each part: where it starts, in bytes from the start of the disk (−: before the end). Not to scale.</text>
+  <rect x="16" y="72" width="54" height="40" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+  <text x="43.0" y="89.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">sector 0</text>
+  <text x="43.0" y="103.0" text-anchor="middle" font-size="9.5" fill="#1e293b">prot. MBR</text>
+  <text x="43.0" y="68" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">0</text>
+  <rect x="73" y="72" width="52" height="40" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="99.0" y="89.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">sector 1</text>
+  <text x="99.0" y="103.0" text-anchor="middle" font-size="9.5" fill="#1e293b">header</text>
+  <text x="99.0" y="68" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">512 B</text>
+  <rect x="128" y="72" width="66" height="40" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="161.0" y="89.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">sectors 2–33</text>
+  <text x="161.0" y="103.0" text-anchor="middle" font-size="9.5" fill="#1e293b">entries</text>
+  <text x="161.0" y="68" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">1 KiB</text>
+  <rect x="197" y="72" width="40" height="40" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="217.0" y="96.0" text-anchor="middle" font-size="10.5" fill="#64748b">unused</text>
+  <text x="217.0" y="68" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">17 KiB</text>
+  <rect x="240" y="72" width="62" height="40" rx="3" fill="#4BACC6" stroke="#3a8fa6" stroke-width="1.4"/>
+  <text x="271.0" y="89.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">p14</text>
+  <text x="271.0" y="103.0" text-anchor="middle" font-size="9.5" fill="#ffffff">4 MiB</text>
+  <text x="271.0" y="68" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">1 MiB</text>
+  <rect x="305" y="72" width="70" height="40" rx="3" fill="#4BACC6" stroke="#3a8fa6" stroke-width="1.4"/>
+  <text x="340.0" y="89.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">p15</text>
+  <text x="340.0" y="103.0" text-anchor="middle" font-size="9.5" fill="#ffffff">106 MiB</text>
+  <text x="340.0" y="68" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">5 MiB</text>
+  <rect x="378" y="72" width="334" height="40" rx="3" fill="#4BACC6" stroke="#3a8fa6" stroke-width="1.4"/>
+  <text x="545.0" y="89.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">p1: nvme0n1p1</text>
+  <text x="545.0" y="103.0" text-anchor="middle" font-size="9.5" fill="#ffffff">XFS, the root file system: 7.9 GiB</text>
+  <text x="545.0" y="68" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">111 MiB</text>
+  <rect x="715" y="72" width="66" height="40" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="748.0" y="89.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">backup</text>
+  <text x="748.0" y="103.0" text-anchor="middle" font-size="9.5" fill="#1e293b">entries</text>
+  <text x="748.0" y="68" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">−16.5 KiB</text>
+  <rect x="784" y="72" width="56" height="40" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="812.0" y="89.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">backup</text>
+  <text x="812.0" y="103.0" text-anchor="middle" font-size="9.5" fill="#1e293b">header</text>
+  <text x="812.0" y="68" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">−512 B</text>
+  <path d="M 43.0 112 L 43.0 126" fill="none" stroke="#7c3aed" stroke-width="1.2"/>
+  <rect x="16" y="126" width="54" height="32" rx="5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.3"/>
+  <text x="43.0" y="140" text-anchor="middle" font-size="8.5" font-weight="600" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#1e293b" xml:space="preserve">boot.img</text>
+  <text x="43.0" y="153" text-anchor="middle" font-size="9" fill="#7c3aed">BIOS</text>
+  <path d="M 271.0 112 L 271.0 126" fill="none" stroke="#7c3aed" stroke-width="1.2"/>
+  <rect x="240" y="126" width="62" height="32" rx="5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.3"/>
+  <text x="271.0" y="140" text-anchor="middle" font-size="9.5" font-weight="600" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#1e293b" xml:space="preserve">core.img</text>
+  <text x="271.0" y="153" text-anchor="middle" font-size="9" fill="#7c3aed">BIOS</text>
+  <path d="M 340.0 112 L 340.0 126" fill="none" stroke="#7c3aed" stroke-width="1.2"/>
+  <rect x="305" y="126" width="70" height="32" rx="5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.3"/>
+  <text x="340.0" y="140" text-anchor="middle" font-size="9.5" font-weight="600" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#1e293b" xml:space="preserve">grubx64.efi</text>
+  <text x="340.0" y="153" text-anchor="middle" font-size="9" fill="#7c3aed">UEFI</text>
+  <path d="M 545.0 112 L 545.0 126" fill="none" stroke="#7c3aed" stroke-width="1.2"/>
+  <rect x="425.0" y="126" width="240" height="32" rx="5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.3"/>
+  <text x="545.0" y="140" text-anchor="middle" font-size="9.5" font-weight="600" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#1e293b" xml:space="preserve">/boot/grub/: modules, grub.cfg</text>
+  <text x="545.0" y="153" text-anchor="middle" font-size="9" fill="#7c3aed">BIOS and UEFI</text>
+  <path d="M 16 112 L 16 174 M 194 112 L 194 174" fill="none" stroke="#b45309" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <text x="202" y="182" text-anchor="start" font-size="11" font-weight="600" fill="#b45309">sectors 0 to 33, enlarged: each sector on the left, what is in its bytes on the right</text>
+  <rect x="16" y="217" width="112" height="44" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+  <text x="72.0" y="235" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">sector 0</text>
+  <text x="72.0" y="250" text-anchor="middle" font-size="9.5" fill="#334155">protective MBR</text>
+  <path d="M 128 239 L 147 239" fill="none" stroke="#b45309" stroke-width="1.6" marker-end="url(#thin)"/>
+  <rect x="150" y="200" width="714" height="78" rx="7" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+  <text x="158" y="214" text-anchor="start" font-size="9.5" fill="#b45309">bytes 0–511 of the disk, with the byte range within it above each part</text>
+  <rect x="156" y="234" width="230" height="38" rx="3" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4"/>
+  <text x="271.0" y="250.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">GRUB's boot.img</text>
+  <text x="271.0" y="264.0" text-anchor="middle" font-size="9.5" fill="#1e293b">for a BIOS</text>
+  <text x="271.0" y="230" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">0–439</text>
+  <rect x="389" y="234" width="70" height="38" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+  <text x="424.0" y="257.0" text-anchor="middle" font-size="10.5" fill="#1e293b">disk ID</text>
+  <text x="424.0" y="230" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">440–445</text>
+  <rect x="462" y="234" width="150" height="38" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="537.0" y="250.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">entry 1: type 0xEE</text>
+  <text x="537.0" y="264.0" text-anchor="middle" font-size="9.5" fill="#1e293b">covers the rest of the disk</text>
+  <text x="537.0" y="230" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">446–461</text>
+  <rect x="615" y="234" width="124" height="38" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="677.0" y="250.0" text-anchor="middle" font-size="10.5" fill="#64748b">entries 2–4</text>
+  <text x="677.0" y="264.0" text-anchor="middle" font-size="9.5" fill="#64748b">empty</text>
+  <text x="677.0" y="230" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">462–509</text>
+  <rect x="742" y="234" width="96" height="38" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+  <text x="790.0" y="250.0" text-anchor="middle" font-size="10.5" fill="#1e293b">55 AA</text>
+  <text x="790.0" y="264.0" text-anchor="middle" font-size="9.5" fill="#1e293b">signature</text>
+  <text x="790.0" y="230" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">510–511</text>
+  <rect x="16" y="307" width="112" height="44" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/>
+  <text x="72.0" y="325" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">sector 1</text>
+  <text x="72.0" y="340" text-anchor="middle" font-size="9.5" fill="#334155">header</text>
+  <path d="M 128 329 L 147 329" fill="none" stroke="#b45309" stroke-width="1.6" marker-end="url(#thin)"/>
+  <rect x="150" y="290" width="714" height="78" rx="7" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+  <text x="158" y="304" text-anchor="start" font-size="9.5" fill="#b45309">bytes 512–1023 of the disk, with the byte range within it above each part</text>
+  <rect x="156" y="324" width="76" height="38" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="194.0" y="340.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">signature</text>
+  <text x="194.0" y="354.0" text-anchor="middle" font-size="9.5" fill="#1e293b">"EFI PART"</text>
+  <text x="194.0" y="320" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">0–7</text>
+  <rect x="235" y="324" width="76" height="38" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+  <text x="273.0" y="340.0" text-anchor="middle" font-size="10.5" fill="#1e293b">version, size,</text>[1:47 AM]<text x="273.0" y="354.0" text-anchor="middle" font-size="9.5" fill="#1e293b">CRC32</text>
+  <text x="273.0" y="320" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">8–23</text>
+  <rect x="314" y="324" width="110" height="38" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="369.0" y="340.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">this, backup header</text>
+  <text x="369.0" y="354.0" text-anchor="middle" font-size="9.5" fill="#1e293b">sector 1, last</text>
+  <text x="369.0" y="320" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">24–39</text>
+  <rect x="427" y="324" width="118" height="38" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="486.0" y="340.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">usable sectors</text>
+  <text x="486.0" y="354.0" text-anchor="middle" font-size="9.5" fill="#1e293b">34 to last − 33</text>
+  <text x="486.0" y="320" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">40–55</text>
+  <rect x="548" y="324" width="70" height="38" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+  <text x="583.0" y="340.0" text-anchor="middle" font-size="10.5" fill="#1e293b">disk GUID</text>
+  <text x="583.0" y="354.0" text-anchor="middle" font-size="9.5" fill="#1e293b">b3a0…</text>
+  <text x="583.0" y="320" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">56–71</text>
+  <rect x="621" y="324" width="110" height="38" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="676.0" y="340.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">the entries</text>
+  <text x="676.0" y="354.0" text-anchor="middle" font-size="9.5" fill="#1e293b">sector 2, 128 × 128 B</text>
+  <text x="676.0" y="320" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">72–87</text>
+  <rect x="734" y="324" width="62" height="38" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+  <text x="765.0" y="340.0" text-anchor="middle" font-size="10.5" fill="#1e293b">CRC32</text>
+  <text x="765.0" y="354.0" text-anchor="middle" font-size="9.5" fill="#1e293b">of entries</text>
+  <text x="765.0" y="320" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">88–91</text>
+  <rect x="799" y="324" width="60" height="38" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="829.0" y="347.0" text-anchor="middle" font-size="10.5" fill="#64748b">zeros</text>
+  <text x="829.0" y="320" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">92–511</text>
+  <rect x="16" y="397" width="112" height="44" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/>
+  <text x="72.0" y="415" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">sectors 2–33</text>
+  <text x="72.0" y="430" text-anchor="middle" font-size="9.5" fill="#334155">the entries</text>
+  <path d="M 128 419 L 147 419" fill="none" stroke="#b45309" stroke-width="1.6" marker-end="url(#thin)"/>
+  <rect x="150" y="380" width="714" height="78" rx="7" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+  <text x="158" y="394" text-anchor="start" font-size="9.5" fill="#b45309">bytes 1024–17407 of the disk, with the byte range within it above each part</text>
+  <rect x="156" y="414" width="126" height="38" rx="3" fill="#fde68a" stroke="#b45309" stroke-width="1.4"/>
+  <text x="219.0" y="430.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">entry 1</text>
+  <text x="219.0" y="444.0" text-anchor="middle" font-size="9.5" fill="#1e293b">root file system</text>
+  <text x="219.0" y="410" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">0–127</text>
+  <rect x="285" y="414" width="130" height="38" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="350.0" y="430.0" text-anchor="middle" font-size="10.5" fill="#64748b">entries 2–13</text>
+  <text x="350.0" y="444.0" text-anchor="middle" font-size="9.5" fill="#64748b">empty</text>
+  <text x="350.0" y="410" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">128–1663</text>
+  <rect x="418" y="414" width="126" height="38" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="481.0" y="430.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">entry 14</text>
+  <text x="481.0" y="444.0" text-anchor="middle" font-size="9.5" fill="#1e293b">BIOS boot</text>
+  <text x="481.0" y="410" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">1664–1791</text>
+  <rect x="547" y="414" width="126" height="38" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="610.0" y="430.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">entry 15</text>
+  <text x="610.0" y="444.0" text-anchor="middle" font-size="9.5" fill="#1e293b">EFI System</text>
+  <text x="610.0" y="410" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">1792–1919</text>
+  <rect x="676" y="414" width="162" height="38" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="757.0" y="430.0" text-anchor="middle" font-size="10.5" fill="#64748b">entries 16–128</text>
+  <text x="757.0" y="444.0" text-anchor="middle" font-size="9.5" fill="#64748b">empty</text>
+  <text x="757.0" y="410" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">1920–16383</text>
+  <rect x="10" y="474" width="856" height="82" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.8"/>
+  <path d="M 219.0 452 L 219.0 471" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#thin)"/>
+  <text x="227.0" y="468" text-anchor="start" font-size="10" font-weight="600" fill="#b45309">entry 1, enlarged</text>
+  <text x="22" y="491" text-anchor="start" font-size="10.5" font-weight="600" fill="#1e293b">Entry 1, 128 bytes: where p1 is and what it is, but none of its data. Numbers above: the byte within the entry.</text>
+  <rect x="16" y="512" width="150" height="44" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="91.0" y="531.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">type GUID</text>
+  <text x="91.0" y="545.0" text-anchor="middle" font-size="9.5" fill="#1e293b">Linux file system</text>
+  <text x="91.0" y="508" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">0–15</text>
+  <rect x="169" y="512" width="130" height="44" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="234.0" y="531.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">unique GUID</text>
+  <text x="234.0" y="545.0" text-anchor="middle" font-size="9.5" fill="#1e293b">9c1f…: PARTUUID</text>
+  <text x="234.0" y="508" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">16–31</text>
+  <rect x="302" y="512" width="130" height="44" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="367.0" y="531.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">first sector</text>
+  <text x="367.0" y="545.0" text-anchor="middle" font-size="9.5" fill="#1e293b">227328 (111 MiB)</text>
+  <text x="367.0" y="508" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">32–39</text>
+  <rect x="435" y="512" width="136" height="44" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="503.0" y="531.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">last sector</text>
+  <text x="503.0" y="545.0" text-anchor="middle" font-size="9.5" fill="#1e293b">16777182 (−16.5 KiB)</text>
+  <text x="503.0" y="508" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">40–47</text>
+  <rect x="574" y="512" width="80" height="44" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+  <text x="614.0" y="531.0" text-anchor="middle" font-size="10.5" fill="#1e293b">attributes</text>
+  <text x="614.0" y="545.0" text-anchor="middle" font-size="9.5" fill="#1e293b">0</text>
+  <text x="614.0" y="508" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">48–55</text>
+  <rect x="657" y="512" width="194" height="44" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="754.0" y="531.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">name, 36 UTF-16 characters</text>
+  <text x="754.0" y="545.0" text-anchor="middle" font-size="9.5" fill="#1e293b">"root": PARTLABEL</text>
+  <text x="754.0" y="508" text-anchor="middle" font-size="8.5" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#334155" xml:space="preserve">56–127</text>
+  <path d="M 503.0 556 L 503.0 576 L 875 576 L 875 120 L 682 120 L 682 115" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#thin)"/>
+  <text x="866" y="590" text-anchor="end" font-size="10" fill="#334155">points to p1: sectors 227328 to 16777182</text>
+  <text x="16" y="612" text-anchor="start" font-size="10" fill="#334155">The table stores sector numbers (64 bits, so no 2 TiB limit); a sector number × 512 is the byte position. The last 33 sectors hold the same</text>
+  <text x="16" y="627" text-anchor="start" font-size="10" fill="#334155">entries and header again. The partition number is the entry's place in the list, not the order on the disk: the root is in entry 1, so it is p1.</text>
+  <rect x="16" y="643" width="14" height="10" rx="2" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
+  <text x="36" y="652" text-anchor="start" font-size="10.5" fill="#334155">the partition table</text>
+  <rect x="177.60000000000002" y="643" width="14" height="10" rx="2" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="197.60000000000002" y="652" text-anchor="start" font-size="10.5" fill="#334155">GRUB</text>
+  <rect x="243.20000000000002" y="643" width="14" height="10" rx="2" fill="#4BACC6" stroke="#3a8fa6" stroke-width="1"/>
+  <text x="263.20000000000005" y="652" text-anchor="start" font-size="10.5" fill="#334155">a partition</text>
+  <rect x="353.6" y="643" width="14" height="10" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="373.6" y="652" text-anchor="start" font-size="10.5" fill="#334155">unused, or zeros</text>
+</svg>

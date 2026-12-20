@@ -8,29 +8,31 @@
 flowchart TB
   subgraph CHIP["CPU chip"]
     direction TB
-    GPU["GPU"] --- VMEM["Video memory"]
     CPU0["CPU0"] --- CA0["Cache"]
     CPU1["CPU1"] --- CA1["Cache"]
     CPU2["CPU2"] --- CA2["Cache"]
-    SCPU["Small CPU"]
-    GPU --- CCI["CCI"]
-    CA0 --- CCI
+    GPU["GPU"] --- VMEM["Video memory"]
+    CA0 --- CCI["CCI"]
     CA1 --- CCI
     CA2 --- CCI
+    GPU --- CCI
+    CCI --- MC["Memory controller"]
     CCI --- PX1["PCI-EX"]
     CCI --- PX2["PCI-EX"]
     CCI --- PX3["PCI-EX"]
     CCI --- LOW["Low-speed bus"]
+    LOW --- IRQ["Interrupt controller"]
     LOW --- IRAM["Internal RAM"]
     LOW --- IROM["Internal ROM"]
-    LOW --- IRQ["Interrupt controller"]
+    SCPU["Small CPU"]
+    SCPU ~~~ IROM
   end
-  CCI --- MEM1["Memory"]
-  CCI --- MEM2["Memory"]
-  PX1 --- NVME["NVMe"]
-  PX2 --- NET["Net"]
-  PX3 --- EGPU["External GPU"]
-  LOW --- EROM["External ROM"]
+  MC ---- MEM1["Memory"]
+  MC ---- MEM2["Memory"]
+  PX1 ---- NVME["NVMe"]
+  PX2 ---- NET["Net"]
+  PX3 ---- EGPU["External GPU"]
+  LOW ---- EROM["External ROM"]
   style CPU0 fill:#4F81BD,color:#ffffff
   style SCPU fill:#4F81BD,color:#ffffff
   style CCI fill:#4F81BD,color:#ffffff
@@ -81,29 +83,31 @@ flowchart LR
 flowchart TB
   subgraph CHIP["CPU chip"]
     direction TB
-    GPU["GPU"] --- VMEM["Video memory"]
     CPU0["CPU0"] --- CA0["Cache"]
     CPU1["CPU1"] --- CA1["Cache"]
     CPU2["CPU2"] --- CA2["Cache"]
-    SCPU["Small CPU"]
-    GPU --- CCI["CCI"]
-    CA0 --- CCI
+    GPU["GPU"] --- VMEM["Video memory"]
+    CA0 --- CCI["CCI"]
     CA1 --- CCI
     CA2 --- CCI
+    GPU --- CCI
+    CCI --- MC["Memory controller"]
     CCI --- PX1["PCI-EX"]
     CCI --- PX2["PCI-EX"]
     CCI --- PX3["PCI-EX"]
     CCI --- LOW["Low-speed bus"]
+    LOW --- IRQ["Interrupt controller"]
     LOW --- IRAM["Internal RAM"]
     LOW --- IROM["Internal ROM"]
-    LOW --- IRQ["Interrupt controller"]
+    SCPU["Small CPU"]
+    SCPU ~~~ IROM
   end
-  CCI --- MEM1["Memory"]
-  CCI --- MEM2["Memory"]
-  PX1 --- NVME["NVMe"]
-  PX2 --- NET["Net"]
-  PX3 --- EGPU["External GPU"]
-  LOW --- EROM["External ROM"]
+  MC ---- MEM1["Memory"]
+  MC ---- MEM2["Memory"]
+  PX1 ---- NVME["NVMe"]
+  PX2 ---- NET["Net"]
+  PX3 ---- EGPU["External GPU"]
+  LOW ---- EROM["External ROM"]
   style CPU0 fill:#4F81BD,color:#ffffff
   style SCPU fill:#4BACC6,color:#ffffff
   style CCI fill:#4BACC6,color:#ffffff
@@ -133,29 +137,31 @@ flowchart LR
 flowchart TB
   subgraph CHIP["CPU chip"]
     direction TB
-    GPU["GPU"] --- VMEM["Video memory"]
     CPU0["CPU0 (starts at RVBAR)"] --- CA0["Cache"]
     CPU1["CPU1"] --- CA1["Cache"]
     CPU2["CPU2"] --- CA2["Cache"]
-    SCPU["Small CPU"]
-    GPU --- CCI["CCI"]
-    CA0 --- CCI
+    GPU["GPU"] --- VMEM["Video memory"]
+    CA0 --- CCI["CCI"]
     CA1 --- CCI
     CA2 --- CCI
+    GPU --- CCI
+    CCI --- MC["Memory controller"]
     CCI --- PX1["PCI-EX"]
     CCI --- PX2["PCI-EX"]
     CCI --- PX3["PCI-EX"]
     CCI --- LOW["Low-speed bus"]
+    LOW --- IRQ["Interrupt controller"]
     LOW --- IRAM["Internal RAM"]
     LOW --- IROM["Internal ROM"]
-    LOW --- IRQ["Interrupt controller"]
+    SCPU["Small CPU"]
+    SCPU ~~~ IROM
   end
-  CCI --- MEM1["Memory"]
-  CCI --- MEM2["Memory"]
-  PX1 --- NVME["NVMe"]
-  PX2 --- NET["Net"]
-  PX3 --- EGPU["External GPU"]
-  LOW --- EROM["External ROM"]
+  MC ---- MEM1["Memory"]
+  MC ---- MEM2["Memory"]
+  PX1 ---- NVME["NVMe"]
+  PX2 ---- NET["Net"]
+  PX3 ---- EGPU["External GPU"]
+  LOW ---- EROM["External ROM"]
   style CPU0 fill:#4BACC6,color:#ffffff
   style SCPU fill:#4BACC6,color:#ffffff
   style CCI fill:#4BACC6,color:#ffffff
@@ -185,29 +191,31 @@ flowchart LR
 flowchart TB
   subgraph CHIP["CPU chip"]
     direction TB
-    GPU["GPU"] --- VMEM["Video memory"]
     CPU0["CPU0"] --- CA0["Cache"]
     CPU1["CPU1"] --- CA1["Cache"]
     CPU2["CPU2"] --- CA2["Cache"]
-    SCPU["Small CPU"]
-    GPU --- CCI["CCI"]
-    CA0 --- CCI
+    GPU["GPU"] --- VMEM["Video memory"]
+    CA0 --- CCI["CCI"]
     CA1 --- CCI
     CA2 --- CCI
+    GPU --- CCI
+    CCI --- MC["Memory controller"]
     CCI --- PX1["PCI-EX"]
     CCI --- PX2["PCI-EX"]
     CCI --- PX3["PCI-EX"]
     CCI --- LOW["Low-speed bus"]
+    LOW --- IRQ["Interrupt controller"]
     LOW --- IRAM["Internal RAM"]
     LOW --- IROM["Internal ROM"]
-    LOW --- IRQ["Interrupt controller"]
+    SCPU["Small CPU"]
+    SCPU ~~~ IROM
   end
-  CCI --- MEM1["Memory"]
-  CCI --- MEM2["Memory"]
-  PX1 --- NVME["NVMe"]
-  PX2 --- NET["Net"]
-  PX3 --- EGPU["External GPU"]
-  LOW --- EROM["External ROM"]
+  MC ---- MEM1["Memory"]
+  MC ---- MEM2["Memory"]
+  PX1 ---- NVME["NVMe"]
+  PX2 ---- NET["Net"]
+  PX3 ---- EGPU["External GPU"]
+  LOW ---- EROM["External ROM"]
   style CPU0 fill:#4BACC6,color:#ffffff
   style SCPU fill:#4BACC6,color:#ffffff
   style CCI fill:#4BACC6,color:#ffffff
@@ -217,6 +225,7 @@ flowchart TB
   style IRQ fill:#4BACC6,color:#ffffff
   style MEM1 fill:#4BACC6,color:#ffffff
   style MEM2 fill:#4BACC6,color:#ffffff
+  style MC fill:#4BACC6,color:#ffffff
 ```
 
 ```mermaid
@@ -240,29 +249,31 @@ flowchart LR
 flowchart TB
   subgraph CHIP["CPU chip"]
     direction TB
-    GPU["GPU"] --- VMEM["Video memory"]
     CPU0["CPU0"] --- CA0["Cache"]
     CPU1["CPU1"] --- CA1["Cache"]
     CPU2["CPU2"] --- CA2["Cache"]
-    SCPU["Small CPU"]
-    GPU --- CCI["CCI"]
-    CA0 --- CCI
+    GPU["GPU"] --- VMEM["Video memory"]
+    CA0 --- CCI["CCI"]
     CA1 --- CCI
     CA2 --- CCI
+    GPU --- CCI
+    CCI --- MC["Memory controller"]
     CCI --- PX1["PCI-EX"]
     CCI --- PX2["PCI-EX"]
     CCI --- PX3["PCI-EX"]
     CCI --- LOW["Low-speed bus"]
+    LOW --- IRQ["Interrupt controller"]
     LOW --- IRAM["Internal RAM"]
     LOW --- IROM["Internal ROM"]
-    LOW --- IRQ["Interrupt controller"]
+    SCPU["Small CPU"]
+    SCPU ~~~ IROM
   end
-  CCI --- MEM1["Memory"]
-  CCI --- MEM2["Memory"]
-  PX1 --- NVME["NVMe"]
-  PX2 --- NET["Net"]
-  PX3 --- EGPU["External GPU"]
-  LOW --- EROM["External ROM"]
+  MC ---- MEM1["Memory"]
+  MC ---- MEM2["Memory"]
+  PX1 ---- NVME["NVMe"]
+  PX2 ---- NET["Net"]
+  PX3 ---- EGPU["External GPU"]
+  LOW ---- EROM["External ROM"]
   style CPU0 fill:#4BACC6,color:#ffffff
   style SCPU fill:#4BACC6,color:#ffffff
   style CCI fill:#4BACC6,color:#ffffff
@@ -275,6 +286,7 @@ flowchart TB
   style PX1 fill:#4BACC6,color:#ffffff
   style PX2 fill:#4BACC6,color:#ffffff
   style PX3 fill:#4BACC6,color:#ffffff
+  style MC fill:#4BACC6,color:#ffffff
 ```
 
 ```mermaid
@@ -299,29 +311,31 @@ flowchart LR
 flowchart TB
   subgraph CHIP["CPU chip"]
     direction TB
-    GPU["GPU"] --- VMEM["Video memory"]
     CPU0["CPU0"] --- CA0["Cache"]
     CPU1["CPU1"] --- CA1["Cache"]
     CPU2["CPU2"] --- CA2["Cache"]
-    SCPU["Small CPU"]
-    GPU --- CCI["CCI"]
-    CA0 --- CCI
+    GPU["GPU"] --- VMEM["Video memory"]
+    CA0 --- CCI["CCI"]
     CA1 --- CCI
     CA2 --- CCI
+    GPU --- CCI
+    CCI --- MC["Memory controller"]
     CCI --- PX1["PCI-EX"]
     CCI --- PX2["PCI-EX"]
     CCI --- PX3["PCI-EX"]
     CCI --- LOW["Low-speed bus"]
+    LOW --- IRQ["Interrupt controller"]
     LOW --- IRAM["Internal RAM"]
     LOW --- IROM["Internal ROM"]
-    LOW --- IRQ["Interrupt controller"]
+    SCPU["Small CPU"]
+    SCPU ~~~ IROM
   end
-  CCI --- MEM1["Memory"]
-  CCI --- MEM2["Memory"]
-  PX1 --- NVME["NVMe"]
-  PX2 --- NET["Net"]
-  PX3 --- EGPU["External GPU"]
-  LOW --- EROM["External ROM"]
+  MC ---- MEM1["Memory"]
+  MC ---- MEM2["Memory"]
+  PX1 ---- NVME["NVMe"]
+  PX2 ---- NET["Net"]
+  PX3 ---- EGPU["External GPU"]
+  LOW ---- EROM["External ROM"]
   style CPU0 fill:#4BACC6,color:#ffffff
   style CPU1 fill:#4BACC6,color:#ffffff
   style CPU2 fill:#4BACC6,color:#ffffff
@@ -345,6 +359,7 @@ flowchart TB
   style NET fill:#4BACC6,color:#ffffff
   style EGPU fill:#4BACC6,color:#ffffff
   style EROM fill:#4BACC6,color:#ffffff
+  style MC fill:#4BACC6,color:#ffffff
 ```
 
 ```mermaid
@@ -371,29 +386,31 @@ flowchart LR
 flowchart TB
   subgraph CHIP["CPU chip"]
     direction TB
-    GPU["GPU"] --- VMEM["Video memory"]
     CPU0["CPU0"] --- CA0["Cache"]
     CPU1["CPU1"] --- CA1["Cache"]
     CPU2["CPU2"] --- CA2["Cache"]
-    SCPU["Small CPU"]
-    GPU --- CCI["CCI"]
-    CA0 --- CCI
+    GPU["GPU"] --- VMEM["Video memory"]
+    CA0 --- CCI["CCI"]
     CA1 --- CCI
     CA2 --- CCI
+    GPU --- CCI
+    CCI --- MC["Memory controller"]
     CCI --- PX1["PCI-EX"]
     CCI --- PX2["PCI-EX"]
     CCI --- PX3["PCI-EX"]
     CCI --- LOW["Low-speed bus"]
+    LOW --- IRQ["Interrupt controller"]
     LOW --- IRAM["Internal RAM"]
     LOW --- IROM["Internal ROM"]
-    LOW --- IRQ["Interrupt controller"]
+    SCPU["Small CPU"]
+    SCPU ~~~ IROM
   end
-  CCI --- MEM1["Memory"]
-  CCI --- MEM2["Memory"]
-  PX1 --- NVME["NVMe"]
-  PX2 --- NET["Net"]
-  PX3 --- EGPU["External GPU"]
-  LOW --- EROM["External ROM"]
+  MC ---- MEM1["Memory"]
+  MC ---- MEM2["Memory"]
+  PX1 ---- NVME["NVMe"]
+  PX2 ---- NET["Net"]
+  PX3 ---- EGPU["External GPU"]
+  LOW ---- EROM["External ROM"]
   style CPU0 fill:#4BACC6,color:#ffffff
   style CPU1 fill:#4BACC6,color:#ffffff
   style CPU2 fill:#4BACC6,color:#ffffff
@@ -417,6 +434,7 @@ flowchart TB
   style NET fill:#4BACC6,color:#ffffff
   style EGPU fill:#4BACC6,color:#ffffff
   style EROM fill:#4BACC6,color:#ffffff
+  style MC fill:#4BACC6,color:#ffffff
 ```
 
 ```mermaid

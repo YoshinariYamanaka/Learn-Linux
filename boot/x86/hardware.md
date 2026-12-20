@@ -12,7 +12,7 @@ How an x86 PC or server goes from power-on to the bootloader. The Arm counterpar
 
 | Step                  | Runs on                                               | Working memory          | What it does                                                                            |
 | --------------------- | ----------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------- |
-| 0. Security processor | a separate core inside the chip (AMD PSP, Intel CSME) | its own memory          | Starts before the x86 cores. On recent AMD CPUs it also initializes DRAM                |
+| 0. Security processor | a separate core: AMD's PSP on the CPU die, Intel's CSME in the PCH | its own memory          | Starts before the x86 cores. On recent AMD CPUs it also initializes DRAM                |
 | 1. Reset vector       | the bootstrap processor (BSP), real mode              | none                    | Jump from `0xFFFFFFF0` into the firmware in flash                                       |
 | 2. SEC                | BSP                                                   | CPU cache used as RAM   | Create temporary memory, load microcode, switch to protected mode                       |
 | 3. PEI                | BSP                                                   | cache-as-RAM, then DRAM | Initialize DRAM and describe it for the next phase                                      |
@@ -28,11 +28,9 @@ flowchart TB
     BSP["Core 0 (BSP)"] --- C0["Cache"]
     AP1["Core 1 (AP)"] --- C1["Cache"]
     AP2["Core 2 (AP)"] --- C2["Cache"]
-    SP["Security processor (PSP / CSME)"]
-    C0 --- UNC["Interconnect"]
+    C0 --- UNC["Interconnect<br/>Intel: ring or mesh<br/>AMD: Infinity Fabric"]
     C1 --- UNC
     C2 --- UNC
-    SP --- UNC
     UNC --- IMC["Memory controller"]
     UNC --- RC["PCIe root complex"]
     UNC --- APIC["Interrupt controllers (APIC)"]
@@ -42,13 +40,20 @@ flowchart TB
   RC --- NVME["NVMe"]
   RC --- NET["Net"]
   RC --- GPU["GPU"]
-  UNC --- PCH["Chipset (PCH / FCH)"]
+  subgraph PLAT["Intel: PCH chip / AMD: in the package"]
+    direction TB
+    SP["Security processor<br/>Intel CSME / AMD PSP"]
+    PCH["I/O controllers and SPI<br/>Intel PCH / AMD FCH"]
+  end
+  UNC --- PCH
+  SP --- PCH
   PCH --- SPI["SPI flash (firmware)"]
   style BSP fill:#4F81BD,color:#ffffff
   style SP fill:#4F81BD,color:#ffffff
   style UNC fill:#4F81BD,color:#ffffff
   style PCH fill:#4F81BD,color:#ffffff
   style SPI fill:#4F81BD,color:#ffffff
+  style PLAT fill:#ffffff,stroke:#94a3b8,stroke-dasharray:5 4,color:#334155
 ```
 
 ### Boot steps
@@ -67,11 +72,9 @@ flowchart TB
     BSP["Core 0 (BSP)"] --- C0["Cache"]
     AP1["Core 1 (AP)"] --- C1["Cache"]
     AP2["Core 2 (AP)"] --- C2["Cache"]
-    SP["Security processor (PSP / CSME)"]
-    C0 --- UNC["Interconnect"]
+    C0 --- UNC["Interconnect<br/>Intel: ring or mesh<br/>AMD: Infinity Fabric"]
     C1 --- UNC
     C2 --- UNC
-    SP --- UNC
     UNC --- IMC["Memory controller"]
     UNC --- RC["PCIe root complex"]
     UNC --- APIC["Interrupt controllers (APIC)"]
@@ -81,13 +84,20 @@ flowchart TB
   RC --- NVME["NVMe"]
   RC --- NET["Net"]
   RC --- GPU["GPU"]
-  UNC --- PCH["Chipset (PCH / FCH)"]
+  subgraph PLAT["Intel: PCH chip / AMD: in the package"]
+    direction TB
+    SP["Security processor<br/>Intel CSME / AMD PSP"]
+    PCH["I/O controllers and SPI<br/>Intel PCH / AMD FCH"]
+  end
+  UNC --- PCH
+  SP --- PCH
   PCH --- SPI["SPI flash (firmware)"]
   style BSP fill:#4F81BD,color:#ffffff
   style SP fill:#4BACC6,color:#ffffff
   style UNC fill:#4BACC6,color:#ffffff
   style PCH fill:#4BACC6,color:#ffffff
   style SPI fill:#4BACC6,color:#ffffff
+  style PLAT fill:#ffffff,stroke:#94a3b8,stroke-dasharray:5 4,color:#334155
 ```
 
 ```mermaid
@@ -96,7 +106,7 @@ flowchart LR
   style S0 fill:#4BACC6,color:#ffffff
 ```
 
-- Modern x86 chips contain a small separate processor that starts first: the PSP (Platform Security Processor, an Arm core) on AMD, and the CSME (Converged Security and Management Engine) on Intel. It plays the role of the small CPU in [../arm/hardware.md](../arm/hardware.md).
+- Modern x86 systems contain a small separate processor that starts first: the PSP (Platform Security Processor, an Arm core) on AMD, on the CPU's own die, and the CSME (Converged Security and Management Engine) on Intel, in the PCH (Platform Controller Hub), the chipset beside the CPU ([coreboot: PSP integration](https://github.com/coreboot/coreboot/blob/master/Documentation/soc/amd/psp_integration.md); [Intel CSME Security White Paper](https://www.intel.com/content/dam/www/public/us/en/security-advisory/documents/intel-csme-security-white-paper.pdf)). The I/O controllers that sit in Intel's PCH, including the one for the SPI flash, are on AMD the FCH, a southbridge inside the CPU package ([AMD Family 17h in coreboot](https://doc.coreboot.org/soc/amd/family17h.html)). That is why the diagram draws them in one dashed box, whose place differs between the two. It plays the role of the small CPU in [../arm/hardware.md](../arm/hardware.md).
 - On AMD CPUs since the Zen generation (family 17h), the PSP runs its boot ROM, verifies and runs firmware from flash, initializes DRAM, decompresses the x86 firmware into DRAM, and only then releases the x86 cores from reset. These systems have DRAM before the first x86 instruction runs, so they do not need cache-as-RAM. See [AMD Family 17h in coreboot](https://doc.coreboot.org/soc/amd/family17h.html).
 - On other systems, DRAM is still off when the x86 cores start, and the steps below bring it up.
 
@@ -109,11 +119,9 @@ flowchart TB
     BSP["Core 0 (BSP)"] --- C0["Cache"]
     AP1["Core 1 (AP)"] --- C1["Cache"]
     AP2["Core 2 (AP)"] --- C2["Cache"]
-    SP["Security processor (PSP / CSME)"]
-    C0 --- UNC["Interconnect"]
+    C0 --- UNC["Interconnect<br/>Intel: ring or mesh<br/>AMD: Infinity Fabric"]
     C1 --- UNC
     C2 --- UNC
-    SP --- UNC
     UNC --- IMC["Memory controller"]
     UNC --- RC["PCIe root complex"]
     UNC --- APIC["Interrupt controllers (APIC)"]
@@ -123,13 +131,20 @@ flowchart TB
   RC --- NVME["NVMe"]
   RC --- NET["Net"]
   RC --- GPU["GPU"]
-  UNC --- PCH["Chipset (PCH / FCH)"]
+  subgraph PLAT["Intel: PCH chip / AMD: in the package"]
+    direction TB
+    SP["Security processor<br/>Intel CSME / AMD PSP"]
+    PCH["I/O controllers and SPI<br/>Intel PCH / AMD FCH"]
+  end
+  UNC --- PCH
+  SP --- PCH
   PCH --- SPI["SPI flash (firmware)"]
   style SP fill:#4BACC6,color:#ffffff
   style UNC fill:#4BACC6,color:#ffffff
   style PCH fill:#4BACC6,color:#ffffff
   style SPI fill:#4BACC6,color:#ffffff
   style BSP fill:#4BACC6,color:#ffffff
+  style PLAT fill:#ffffff,stroke:#94a3b8,stroke-dasharray:5 4,color:#334155
 ```
 
 ```mermaid
@@ -143,6 +158,7 @@ flowchart LR
 - One core becomes the bootstrap processor (BSP) and runs the firmware. The other cores, the application processors (APs), wait until the BSP starts them later.
 - The BSP starts in real mode, the 16-bit mode inherited from the 8086. Normally real mode reaches only the first 1 MB, but at reset the hidden base of the `cs` register is `0xFFFF0000` and `ip` is `0xFFF0`, so the first instruction is fetched from `0xFFFFFFF0`, the reset vector, 16 bytes below 4 GB.
 - The chipset maps the top of the 4 GB address space to the SPI flash that holds the firmware. The instruction at the reset vector is a jump to the firmware's entry code.
+- On AMD since Zen, the firmware is already in DRAM, put there by the PSP (section 0): the PSP points the reset vector into DRAM before it releases the core, which then behaves as if it had started at `0xFFFFFFF0` ([AMD Family 17h in coreboot](https://doc.coreboot.org/soc/amd/family17h.html), "Picasso Reset Vector and First Instructions").
 
 ## 2. SEC: temporary memory
 
@@ -153,11 +169,9 @@ flowchart TB
     BSP["Core 0 (BSP)"] --- C0["Cache"]
     AP1["Core 1 (AP)"] --- C1["Cache"]
     AP2["Core 2 (AP)"] --- C2["Cache"]
-    SP["Security processor (PSP / CSME)"]
-    C0 --- UNC["Interconnect"]
+    C0 --- UNC["Interconnect<br/>Intel: ring or mesh<br/>AMD: Infinity Fabric"]
     C1 --- UNC
     C2 --- UNC
-    SP --- UNC
     UNC --- IMC["Memory controller"]
     UNC --- RC["PCIe root complex"]
     UNC --- APIC["Interrupt controllers (APIC)"]
@@ -167,7 +181,13 @@ flowchart TB
   RC --- NVME["NVMe"]
   RC --- NET["Net"]
   RC --- GPU["GPU"]
-  UNC --- PCH["Chipset (PCH / FCH)"]
+  subgraph PLAT["Intel: PCH chip / AMD: in the package"]
+    direction TB
+    SP["Security processor<br/>Intel CSME / AMD PSP"]
+    PCH["I/O controllers and SPI<br/>Intel PCH / AMD FCH"]
+  end
+  UNC --- PCH
+  SP --- PCH
   PCH --- SPI["SPI flash (firmware)"]
   style SP fill:#4BACC6,color:#ffffff
   style UNC fill:#4BACC6,color:#ffffff
@@ -175,6 +195,7 @@ flowchart TB
   style SPI fill:#4BACC6,color:#ffffff
   style BSP fill:#4BACC6,color:#ffffff
   style C0 fill:#4BACC6,color:#ffffff
+  style PLAT fill:#ffffff,stroke:#94a3b8,stroke-dasharray:5 4,color:#334155
 ```
 
 ```mermaid
@@ -199,11 +220,9 @@ flowchart TB
     BSP["Core 0 (BSP)"] --- C0["Cache"]
     AP1["Core 1 (AP)"] --- C1["Cache"]
     AP2["Core 2 (AP)"] --- C2["Cache"]
-    SP["Security processor (PSP / CSME)"]
-    C0 --- UNC["Interconnect"]
+    C0 --- UNC["Interconnect<br/>Intel: ring or mesh<br/>AMD: Infinity Fabric"]
     C1 --- UNC
     C2 --- UNC
-    SP --- UNC
     UNC --- IMC["Memory controller"]
     UNC --- RC["PCIe root complex"]
     UNC --- APIC["Interrupt controllers (APIC)"]
@@ -213,7 +232,13 @@ flowchart TB
   RC --- NVME["NVMe"]
   RC --- NET["Net"]
   RC --- GPU["GPU"]
-  UNC --- PCH["Chipset (PCH / FCH)"]
+  subgraph PLAT["Intel: PCH chip / AMD: in the package"]
+    direction TB
+    SP["Security processor<br/>Intel CSME / AMD PSP"]
+    PCH["I/O controllers and SPI<br/>Intel PCH / AMD FCH"]
+  end
+  UNC --- PCH
+  SP --- PCH
   PCH --- SPI["SPI flash (firmware)"]
   style SP fill:#4BACC6,color:#ffffff
   style UNC fill:#4BACC6,color:#ffffff
@@ -224,6 +249,7 @@ flowchart TB
   style IMC fill:#4BACC6,color:#ffffff
   style MEM1 fill:#4BACC6,color:#ffffff
   style MEM2 fill:#4BACC6,color:#ffffff
+  style PLAT fill:#ffffff,stroke:#94a3b8,stroke-dasharray:5 4,color:#334155
 ```
 
 ```mermaid
@@ -249,11 +275,9 @@ flowchart TB
     BSP["Core 0 (BSP)"] --- C0["Cache"]
     AP1["Core 1 (AP)"] --- C1["Cache"]
     AP2["Core 2 (AP)"] --- C2["Cache"]
-    SP["Security processor (PSP / CSME)"]
-    C0 --- UNC["Interconnect"]
+    C0 --- UNC["Interconnect<br/>Intel: ring or mesh<br/>AMD: Infinity Fabric"]
     C1 --- UNC
     C2 --- UNC
-    SP --- UNC
     UNC --- IMC["Memory controller"]
     UNC --- RC["PCIe root complex"]
     UNC --- APIC["Interrupt controllers (APIC)"]
@@ -263,7 +287,13 @@ flowchart TB
   RC --- NVME["NVMe"]
   RC --- NET["Net"]
   RC --- GPU["GPU"]
-  UNC --- PCH["Chipset (PCH / FCH)"]
+  subgraph PLAT["Intel: PCH chip / AMD: in the package"]
+    direction TB
+    SP["Security processor<br/>Intel CSME / AMD PSP"]
+    PCH["I/O controllers and SPI<br/>Intel PCH / AMD FCH"]
+  end
+  UNC --- PCH
+  SP --- PCH
   PCH --- SPI["SPI flash (firmware)"]
   style SP fill:#4BACC6,color:#ffffff
   style UNC fill:#4BACC6,color:#ffffff
@@ -283,6 +313,7 @@ flowchart TB
   style AP2 fill:#4BACC6,color:#ffffff
   style C1 fill:#4BACC6,color:#ffffff
   style C2 fill:#4BACC6,color:#ffffff
+  style PLAT fill:#ffffff,stroke:#94a3b8,stroke-dasharray:5 4,color:#334155
 ```
 
 ```mermaid
@@ -311,11 +342,9 @@ flowchart TB
     BSP["Core 0 (BSP)"] --- C0["Cache"]
     AP1["Core 1 (AP)"] --- C1["Cache"]
     AP2["Core 2 (AP)"] --- C2["Cache"]
-    SP["Security processor (PSP / CSME)"]
-    C0 --- UNC["Interconnect"]
+    C0 --- UNC["Interconnect<br/>Intel: ring or mesh<br/>AMD: Infinity Fabric"]
     C1 --- UNC
     C2 --- UNC
-    SP --- UNC
     UNC --- IMC["Memory controller"]
     UNC --- RC["PCIe root complex"]
     UNC --- APIC["Interrupt controllers (APIC)"]
@@ -325,7 +354,13 @@ flowchart TB
   RC --- NVME["NVMe"]
   RC --- NET["Net"]
   RC --- GPU["GPU"]
-  UNC --- PCH["Chipset (PCH / FCH)"]
+  subgraph PLAT["Intel: PCH chip / AMD: in the package"]
+    direction TB
+    SP["Security processor<br/>Intel CSME / AMD PSP"]
+    PCH["I/O controllers and SPI<br/>Intel PCH / AMD FCH"]
+  end
+  UNC --- PCH
+  SP --- PCH
   PCH --- SPI["SPI flash (firmware)"]
   style SP fill:#4BACC6,color:#ffffff
   style UNC fill:#4BACC6,color:#ffffff
@@ -345,6 +380,7 @@ flowchart TB
   style AP2 fill:#4BACC6,color:#ffffff
   style C1 fill:#4BACC6,color:#ffffff
   style C2 fill:#4BACC6,color:#ffffff
+  style PLAT fill:#ffffff,stroke:#94a3b8,stroke-dasharray:5 4,color:#334155
 ```
 
 ```mermaid

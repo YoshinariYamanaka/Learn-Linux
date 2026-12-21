@@ -1,0 +1,517 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 1330" width="880" height="1330" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Sending a packet: the program and the kernel on the CPU on the left, RAM on the right with user and kernel memory, the CPU chip's strip with the memory controller, the PCIe root complex and the IOMMU, and the card at the bottom. The data moves down. Core 1, in the program's system call: 1, write() calls tcp_sendmsg(), which copies the data from the program's buffer into an skb on the socket's write queue, where it stays until its ACK comes; 2, TCP, tcp_write_xmit(), makes a clone of the skb and adds the TCP header; 3, IP and the neighbour layer add the IP and Ethernet headers in front of the payload without copying it; 4, dev_queue_xmit() picks TX queue 0 and the qdisc queues and takes the skb; 5, the driver's ena_start_xmit() maps the data and writes desc 3 of the TX ring with its address; 6, it rings the doorbell through the root complex. The card: 7, the DMA engine reads desc 3; 8, it reads the data, through the memory controller and the IOMMU; 9, the frame goes through the packet buffer and the MAC and PHY to the network; 10, the card raises MSI-X to the local APIC of core 0, and the driver's ena_intr_msix_io() calls napi_schedule(); 11, in the NET_RX softirq, the driver's ena_io_poll() cleans the sent packets: it unmaps the data and frees the clone. The card has as many send queues as receive queues, TX 0 to 3 and RX 0 to 3 here; each queue has its registers on the card and its ring in RAM, and each TX queue its own qdisc. The picture follows TX queue 0; the RX queues and rings, drawn dimmed, are not used when sending. NAPI is marked in green, and the driver's own code with a driver tag</title>
+  <defs>
+    <marker id="thin" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <marker id="thick" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f5f99"/></marker>
+    <marker id="irq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="1330" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="440.0" y="30" text-anchor="middle" font-size="16" font-weight="600" fill="#1e293b">Sending a packet: the program, the CPU, RAM and the card</text>
+  <path d="M 30 64 Q 30 56 38 56 L 302 56 Q 310 56 310 64 L 310 946 L 852 946 Q 860 946 860 954 L 860 1044 Q 860 1052 852 1052 L 38 1052 Q 30 1052 30 1044 Z" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+  <path d="M 42 50 L 42 56" stroke="#475569" stroke-width="2"/>
+  <path d="M 60 50 L 60 56" stroke="#475569" stroke-width="2"/>
+  <path d="M 78 50 L 78 56" stroke="#475569" stroke-width="2"/>
+  <path d="M 96 50 L 96 56" stroke="#475569" stroke-width="2"/>
+  <path d="M 114 50 L 114 56" stroke="#475569" stroke-width="2"/>
+  <path d="M 132 50 L 132 56" stroke="#475569" stroke-width="2"/>
+  <path d="M 150 50 L 150 56" stroke="#475569" stroke-width="2"/>
+  <path d="M 168 50 L 168 56" stroke="#475569" stroke-width="2"/>
+  <path d="M 186 50 L 186 56" stroke="#475569" stroke-width="2"/>
+  <path d="M 204 50 L 204 56" stroke="#475569" stroke-width="2"/>
+  <path d="M 222 50 L 222 56" stroke="#475569" stroke-width="2"/>
+  <path d="M 240 50 L 240 56" stroke="#475569" stroke-width="2"/>
+  <path d="M 258 50 L 258 56" stroke="#475569" stroke-width="2"/>
+  <path d="M 276 50 L 276 56" stroke="#475569" stroke-width="2"/>
+  <path d="M 294 50 L 294 56" stroke="#475569" stroke-width="2"/>
+  <path d="M 42 1052 L 42 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 60 1052 L 60 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 78 1052 L 78 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 96 1052 L 96 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 114 1052 L 114 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 132 1052 L 132 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 150 1052 L 150 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 168 1052 L 168 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 186 1052 L 186 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 204 1052 L 204 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 222 1052 L 222 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 240 1052 L 240 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 258 1052 L 258 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 276 1052 L 276 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 294 1052 L 294 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 312 1052 L 312 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 330 1052 L 330 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 348 1052 L 348 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 366 1052 L 366 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 384 1052 L 384 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 402 1052 L 402 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 420 1052 L 420 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 438 1052 L 438 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 456 1052 L 456 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 474 1052 L 474 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 492 1052 L 492 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 510 1052 L 510 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 528 1052 L 528 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 546 1052 L 546 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 564 1052 L 564 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 582 1052 L 582 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 600 1052 L 600 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 618 1052 L 618 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 636 1052 L 636 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 654 1052 L 654 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 672 1052 L 672 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 690 1052 L 690 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 708 1052 L 708 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 726 1052 L 726 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 744 1052 L 744 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 762 1052 L 762 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 780 1052 L 780 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 798 1052 L 798 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 816 1052 L 816 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 834 1052 L 834 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 852 1052 L 852 1058" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 68 L 30 68" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 86 L 30 86" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 104 L 30 104" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 122 L 30 122" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 140 L 30 140" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 158 L 30 158" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 176 L 30 176" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 194 L 30 194" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 212 L 30 212" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 230 L 30 230" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 248 L 30 248" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 266 L 30 266" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 284 L 30 284" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 302 L 30 302" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 320 L 30 320" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 338 L 30 338" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 356 L 30 356" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 374 L 30 374" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 392 L 30 392" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 410 L 30 410" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 428 L 30 428" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 446 L 30 446" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 464 L 30 464" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 482 L 30 482" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 500 L 30 500" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 518 L 30 518" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 536 L 30 536" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 554 L 30 554" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 572 L 30 572" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 590 L 30 590" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 608 L 30 608" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 626 L 30 626" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 644 L 30 644" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 662 L 30 662" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 680 L 30 680" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 698 L 30 698" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 716 L 30 716" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 734 L 30 734" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 752 L 30 752" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 770 L 30 770" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 788 L 30 788" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 806 L 30 806" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 824 L 30 824" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 842 L 30 842" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 860 L 30 860" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 878 L 30 878" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 896 L 30 896" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 914 L 30 914" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 932 L 30 932" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 950 L 30 950" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 968 L 30 968" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 986 L 30 986" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 1004 L 30 1004" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 1022 L 30 1022" stroke="#475569" stroke-width="2"/>
+  <path d="M 24 1040 L 30 1040" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 68 L 316 68" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 86 L 316 86" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 104 L 316 104" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 122 L 316 122" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 140 L 316 140" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 158 L 316 158" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 176 L 316 176" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 194 L 316 194" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 212 L 316 212" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 230 L 316 230" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 248 L 316 248" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 266 L 316 266" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 284 L 316 284" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 302 L 316 302" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 320 L 316 320" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 338 L 316 338" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 356 L 316 356" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 374 L 316 374" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 392 L 316 392" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 410 L 316 410" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 428 L 316 428" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 446 L 316 446" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 464 L 316 464" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 482 L 316 482" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 500 L 316 500" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 518 L 316 518" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 536 L 316 536" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 554 L 316 554" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 572 L 316 572" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 590 L 316 590" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 608 L 316 608" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 626 L 316 626" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 644 L 316 644" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 662 L 316 662" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 680 L 316 680" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 698 L 316 698" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 716 L 316 716" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 734 L 316 734" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 752 L 316 752" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 770 L 316 770" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 788 L 316 788" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 806 L 316 806" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 824 L 316 824" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 842 L 316 842" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 860 L 316 860" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 878 L 316 878" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 896 L 316 896" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 914 L 316 914" stroke="#475569" stroke-width="2"/>
+  <path d="M 310 932 L 316 932" stroke="#475569" stroke-width="2"/>
+  <path d="M 860 960 L 866 960" stroke="#475569" stroke-width="2"/>
+  <path d="M 860 978 L 866 978" stroke="#475569" stroke-width="2"/>
+  <path d="M 860 996 L 866 996" stroke="#475569" stroke-width="2"/>
+  <path d="M 860 1014 L 866 1014" stroke="#475569" stroke-width="2"/>
+  <path d="M 860 1032 L 866 1032" stroke="#475569" stroke-width="2"/>
+  <text x="42" y="76" text-anchor="start" font-size="12" font-weight="600" fill="#1e293b">CPU</text>
+  <rect x="46" y="84" width="248" height="660" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+  <text x="56" y="101" text-anchor="start" font-size="10.5" font-weight="600" fill="#1e293b">core 1: the program, in its system call</text>
+  <rect x="64" y="112" width="214" height="66" rx="4" fill="#4F81BD" stroke="#2f5f99" stroke-width="1"/>
+  <text x="171.0" y="135.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">1. write(fd, buf, n)</text>
+  <text x="171.0" y="149.0" text-anchor="middle" font-size="9.5" fill="#ffffff">tcp_sendmsg() copies the data</text>
+  <text x="171.0" y="163.0" text-anchor="middle" font-size="9.5" fill="#ffffff">into the write queue</text>
+  <rect x="64" y="292" width="214" height="58" rx="4" fill="#4F81BD" stroke="#2f5f99" stroke-width="1"/>
+  <text x="171.0" y="311.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">2. TCP</text>
+  <text x="171.0" y="325.0" text-anchor="middle" font-size="9.5" fill="#ffffff">tcp_write_xmit(): a clone of</text>
+  <text x="171.0" y="339.0" text-anchor="middle" font-size="9.5" fill="#ffffff">the skb, the TCP header</text>
+  <rect x="64" y="412" width="214" height="58" rx="4" fill="#4F81BD" stroke="#2f5f99" stroke-width="1"/>
+  <text x="171.0" y="431.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">3. IP and the neighbour</text>
+  <text x="171.0" y="445.0" text-anchor="middle" font-size="9.5" fill="#ffffff">ip_queue_xmit(), ip_output():</text>
+  <text x="171.0" y="459.0" text-anchor="middle" font-size="9.5" fill="#ffffff">the IP and Ethernet headers</text>
+  <rect x="64" y="536" width="214" height="58" rx="4" fill="#4F81BD" stroke="#2f5f99" stroke-width="1"/>
+  <text x="171.0" y="555.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">4. dev_queue_xmit()</text>
+  <text x="171.0" y="569.0" text-anchor="middle" font-size="9.5" fill="#ffffff">picks TX queue 0 (XPS);</text>
+  <text x="171.0" y="583.0" text-anchor="middle" font-size="9.5" fill="#ffffff">the qdisc queues the skb</text>
+  <rect x="66" y="640" width="44" height="13" rx="6" fill="#9d174d" stroke="#9d174d" stroke-width="1"/>
+  <text x="88" y="650" text-anchor="middle" font-size="9" font-weight="600" fill="#ffffff">driver</text>
+  <rect x="64" y="654" width="214" height="66" rx="4" fill="#4F81BD" stroke="#2f5f99" stroke-width="1"/>
+  <text x="171.0" y="677.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">5, 6. ena_start_xmit()</text>
+  <text x="171.0" y="691.0" text-anchor="middle" font-size="9.5" fill="#ffffff">maps the data, writes desc 3,</text>
+  <text x="171.0" y="705.0" text-anchor="middle" font-size="9.5" fill="#ffffff">rings the doorbell</text>
+  <path d="M 171 180 L 171 290" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <path d="M 171 352 L 171 410" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <path d="M 171 472 L 171 534" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <path d="M 171 596 L 171 652" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <text x="179" y="240" text-anchor="start" font-size="9" fill="#334155">calls</text>
+  <rect x="46" y="758" width="248" height="172" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+  <text x="56" y="775" text-anchor="start" font-size="10.5" font-weight="600" fill="#1e293b">core 0: the queue's interrupt</text>
+  <rect x="56" y="782" width="228" height="54" rx="5" fill="#f0fdf4" stroke="#15803d" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="278" y="796" text-anchor="end" font-size="10" font-weight="600" fill="#15803d">NAPI</text>
+  <rect x="64" y="798" width="214" height="32" rx="4" fill="#4F81BD" stroke="#2f5f99" stroke-width="1"/>
+  <text x="171.0" y="811.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">11. ena_io_poll(): cleans TX</text>
+  <text x="171.0" y="825.0" text-anchor="middle" font-size="9.5" fill="#ffffff"></text>
+  <rect x="66" y="785" width="44" height="13" rx="6" fill="#9d174d" stroke="#9d174d" stroke-width="1"/>
+  <text x="88" y="795" text-anchor="middle" font-size="9" font-weight="600" fill="#ffffff">driver</text>
+  <rect x="64" y="852" width="214" height="32" rx="4" fill="#4F81BD" stroke="#2f5f99" stroke-width="1"/>
+  <text x="171.0" y="865.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">10. ena_intr_msix_io()</text>
+  <text x="171.0" y="879.0" text-anchor="middle" font-size="9.5" fill="#ffffff"></text>
+  <rect x="62" y="840" width="44" height="13" rx="6" fill="#9d174d" stroke="#9d174d" stroke-width="1"/>
+  <text x="84" y="850" text-anchor="middle" font-size="9" font-weight="600" fill="#ffffff">driver</text>
+  <text x="234" y="878" text-anchor="middle" font-size="9" font-weight="600" fill="#ffffff">napi_schedule()</text>
+  <path d="M 110 850 L 110 832" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <text x="118" y="846" text-anchor="start" font-size="9" font-weight="600" fill="#475569">NET_RX softirq</text>
+  <rect x="64" y="898" width="92" height="24" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="110.0" y="914.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">local APIC</text>
+  <path d="M 110 896 L 110 886" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <text x="164" y="914" text-anchor="start" font-size="9" fill="#334155">IDT: as in rx.md</text>
+  <rect x="450" y="56" width="410" height="870" rx="4" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+  <path d="M 458 926 L 458 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 466 926 L 466 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 474 926 L 474 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 482 926 L 482 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 490 926 L 490 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 498 926 L 498 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 506 926 L 506 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 514 926 L 514 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 522 926 L 522 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 530 926 L 530 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 538 926 L 538 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 546 926 L 546 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 554 926 L 554 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 562 926 L 562 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 570 926 L 570 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 578 926 L 578 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 586 926 L 586 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 594 926 L 594 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 602 926 L 602 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 610 926 L 610 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 618 926 L 618 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 626 926 L 626 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 634 926 L 634 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 642 926 L 642 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 650 926 L 650 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 658 926 L 658 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 666 926 L 666 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 674 926 L 674 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 682 926 L 682 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 690 926 L 690 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 698 926 L 698 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 706 926 L 706 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 714 926 L 714 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 722 926 L 722 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 730 926 L 730 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 738 926 L 738 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 746 926 L 746 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 754 926 L 754 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 762 926 L 762 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 770 926 L 770 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 778 926 L 778 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 786 926 L 786 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 794 926 L 794 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 802 926 L 802 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 810 926 L 810 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 818 926 L 818 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 826 926 L 826 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 834 926 L 834 932" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 842 926 L 842 932" stroke="#94a3b8" stroke-width="2"/>
+  <text x="462" y="76" text-anchor="start" font-size="12" font-weight="600" fill="#1e293b">RAM</text>
+  <rect x="462" y="84" width="386" height="118" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="472" y="101" text-anchor="start" font-size="10.5" font-weight="600" fill="#334155">user memory of the program</text>
+  <rect x="610" y="118" width="200" height="56" rx="3" fill="#4BACC6" stroke="#3a8fa6" stroke-width="1.2"/>
+  <text x="710" y="142" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">the program's buffer</text>
+  <text x="710" y="158" text-anchor="middle" font-size="9.5" fill="#ffffff">the data to send</text>
+  <rect x="462" y="226" width="386" height="686" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="472" y="243" text-anchor="start" font-size="10.5" font-weight="600" fill="#334155">kernel memory</text>
+  <rect x="476" y="270" width="358" height="96" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="488" y="289" text-anchor="start" font-size="10.5" font-weight="600" fill="#1e293b">struct sock: the socket</text>
+  <text x="488" y="314" text-anchor="start" font-size="10" font-weight="600" fill="#1e293b">write queue</text>
+  <rect x="646" y="300" width="54" height="22" rx="2" fill="#4BACC6" stroke="#3a8fa6" stroke-width="1"/>
+  <text x="673" y="315" text-anchor="middle" font-size="9.5" fill="#ffffff">skb</text>
+  <rect x="708" y="300" width="54" height="22" rx="2" fill="#4BACC6" stroke="#3a8fa6" stroke-width="1"/>
+  <text x="735" y="315" text-anchor="middle" font-size="9.5" fill="#ffffff">skb</text>
+  <rect x="770" y="300" width="54" height="22" rx="2" fill="#4BACC6" stroke="#3a8fa6" stroke-width="1"/>
+  <text x="797" y="315" text-anchor="middle" font-size="9.5" fill="#ffffff">skb</text>
+  <text x="488" y="340" text-anchor="start" font-size="9.5" fill="#334155">each skb stays until its ACK comes (12),</text>
+  <text x="488" y="354" text-anchor="start" font-size="9.5" fill="#334155">in case it must be sent again; limit: tcp_wmem</text>
+  <rect x="476" y="392" width="358" height="112" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="488" y="411" text-anchor="start" font-size="10.5" font-weight="600" fill="#1e293b">struct sk_buff: the clone that goes to the card</text>
+  <text x="488" y="428" text-anchor="start" font-size="9.5" fill="#334155">it shares the data with the skb in the write queue</text>
+  <rect x="496" y="440" width="72" height="26" rx="1" fill="#4BACC6" stroke="#3a8fa6" stroke-width="1"/>
+  <text x="532.0" y="457" text-anchor="middle" font-size="9.5" fill="#ffffff">Ethernet</text>
+  <rect x="568" y="440" width="56" height="26" rx="1" fill="#4BACC6" stroke="#3a8fa6" stroke-width="1"/>
+  <text x="596.0" y="457" text-anchor="middle" font-size="9.5" fill="#ffffff">IP</text>
+  <rect x="624" y="440" width="56" height="26" rx="1" fill="#4BACC6" stroke="#3a8fa6" stroke-width="1"/>
+  <text x="652.0" y="457" text-anchor="middle" font-size="9.5" fill="#ffffff">TCP</text>
+  <rect x="680" y="440" width="150" height="26" rx="1" fill="#4BACC6" stroke="#3a8fa6" stroke-width="1"/>
+  <text x="755.0" y="457" text-anchor="middle" font-size="9.5" fill="#ffffff">payload</text>
+  <text x="488" y="488" text-anchor="start" font-size="9.5" fill="#334155">TCP, IP and the neighbour layer put their headers</text>
+  <text x="488" y="501" text-anchor="start" font-size="9.5" fill="#334155">in front of the payload, without copying it</text>
+  <rect x="476" y="526" width="358" height="70" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="488" y="545" text-anchor="start" font-size="10.5" font-weight="600" fill="#1e293b">the qdisc of TX queue 0</text>
+  <text x="488" y="562" text-anchor="start" font-size="9.5" fill="#334155">packets waiting to be sent</text>
+  <text x="488" y="577" text-anchor="start" font-size="9.5" fill="#334155">fq_codel or pfifo_fast, under mq</text>
+  <rect x="708" y="552" width="54" height="22" rx="2" fill="#4BACC6" stroke="#3a8fa6" stroke-width="1"/>
+  <text x="735" y="567" text-anchor="middle" font-size="9.5" fill="#ffffff">skb</text>
+  <rect x="770" y="552" width="54" height="22" rx="2" fill="#4BACC6" stroke="#3a8fa6" stroke-width="1"/>
+  <text x="797" y="567" text-anchor="middle" font-size="9.5" fill="#ffffff">skb</text>
+  <text x="640" y="622" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">TX ring of TX 0</text>
+  <text x="640" y="635" text-anchor="middle" font-size="9" fill="#334155">addresses of the data</text>
+  <text x="778" y="622" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">the data</text>
+  <text x="778" y="635" text-anchor="middle" font-size="9" fill="#334155">of each skb, mapped</text>
+  <path d="M 640.0 648.0 A 56 56 0 0 1 679.6 664.4 L 657.0 687.0 A 24 24 0 0 0 640.0 680.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 679.6 664.4 A 56 56 0 0 1 696.0 704.0 L 664.0 704.0 A 24 24 0 0 0 657.0 687.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 696.0 704.0 A 56 56 0 0 1 679.6 743.6 L 657.0 721.0 A 24 24 0 0 0 664.0 704.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 679.6 743.6 A 56 56 0 0 1 640.0 760.0 L 640.0 728.0 A 24 24 0 0 0 657.0 721.0 Z" fill="#ffffff" stroke="#2f5f99" stroke-width="2.5"/>
+  <path d="M 640.0 760.0 A 56 56 0 0 1 600.4 743.6 L 623.0 721.0 A 24 24 0 0 0 640.0 728.0 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 2"/>
+  <path d="M 600.4 743.6 A 56 56 0 0 1 584.0 704.0 L 616.0 704.0 A 24 24 0 0 0 623.0 721.0 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 2"/>
+  <path d="M 584.0 704.0 A 56 56 0 0 1 600.4 664.4 L 623.0 687.0 A 24 24 0 0 0 616.0 704.0 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 2"/>
+  <path d="M 600.4 664.4 A 56 56 0 0 1 640.0 648.0 L 640.0 680.0 A 24 24 0 0 0 623.0 687.0 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="655.3073372946036" y="671.0448186995485" text-anchor="middle" font-size="9.5" fill="#334155">0</text>
+  <text x="676.9551813004515" y="692.6926627053964" text-anchor="middle" font-size="9.5" fill="#334155">1</text>
+  <text x="676.9551813004515" y="723.3073372946036" text-anchor="middle" font-size="9.5" fill="#334155">2</text>
+  <text x="655.3073372946036" y="744.9551813004515" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2f5f99">3</text>
+  <text x="624.6926627053964" y="744.9551813004515" text-anchor="middle" font-size="9.5" fill="#334155">4</text>
+  <text x="603.0448186995485" y="723.3073372946036" text-anchor="middle" font-size="9.5" fill="#334155">5</text>
+  <text x="603.0448186995485" y="692.6926627053964" text-anchor="middle" font-size="9.5" fill="#334155">6</text>
+  <text x="624.6926627053964" y="671.0448186995485" text-anchor="middle" font-size="9.5" fill="#334155">7</text>
+  <rect x="728" y="650" width="100" height="28" rx="2" fill="#4BACC6" stroke="#3a8fa6" stroke-width="1"/>
+  <text x="778" y="668" text-anchor="middle" font-size="9.5" fill="#ffffff">skb 1: sent</text>
+  <rect x="728" y="684" width="100" height="28" rx="2" fill="#4BACC6" stroke="#3a8fa6" stroke-width="1"/>
+  <text x="778" y="702" text-anchor="middle" font-size="9.5" fill="#ffffff">skb 2: sent</text>
+  <rect x="728" y="718" width="100" height="28" rx="2" fill="#4BACC6" stroke="#2f5f99" stroke-width="2"/>
+  <text x="778" y="736" text-anchor="middle" font-size="9.5" font-weight="600" fill="#ffffff">skb 3: to send</text>
+  <path d="M 662.2 757.6 L 726 732" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <text x="478" y="676" text-anchor="start" font-size="9" fill="#334155">gray: sent,</text>
+  <text x="478" y="689" text-anchor="start" font-size="9" fill="#334155">cleaned in 11</text>
+  <text x="478" y="715" text-anchor="start" font-size="9" fill="#334155">blue: desc 3,</text>
+  <text x="478" y="728" text-anchor="start" font-size="9" fill="#334155">written in 5</text>
+  <text x="490" y="842" text-anchor="start" font-size="9" font-weight="600" fill="#334155">TX 1 to 3: each its own</text>
+  <text x="490" y="854" text-anchor="start" font-size="9" fill="#334155">TX ring and qdisc; 4 picks one</text>
+  <text x="660" y="842" text-anchor="start" font-size="9" font-weight="600" fill="#334155">RX 0 to 3: receive only,</text>
+  <text x="660" y="854" text-anchor="start" font-size="9" fill="#334155">not used for sending</text>
+  <path d="M 672.0 866.0 A 10 10 0 0 1 679.1 868.9 L 675.5 872.5 A 5.0 5.0 0 0 0 672.0 871.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 679.1 868.9 A 10 10 0 0 1 682.0 876.0 L 677.0 876.0 A 5.0 5.0 0 0 0 675.5 872.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 682.0 876.0 A 10 10 0 0 1 679.1 883.1 L 675.5 879.5 A 5.0 5.0 0 0 0 677.0 876.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 679.1 883.1 A 10 10 0 0 1 672.0 886.0 L 672.0 881.0 A 5.0 5.0 0 0 0 675.5 879.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 672.0 886.0 A 10 10 0 0 1 664.9 883.1 L 668.5 879.5 A 5.0 5.0 0 0 0 672.0 881.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 664.9 883.1 A 10 10 0 0 1 662.0 876.0 L 667.0 876.0 A 5.0 5.0 0 0 0 668.5 879.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 662.0 876.0 A 10 10 0 0 1 664.9 868.9 L 668.5 872.5 A 5.0 5.0 0 0 0 667.0 876.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 664.9 868.9 A 10 10 0 0 1 672.0 866.0 L 672.0 871.0 A 5.0 5.0 0 0 0 668.5 872.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="672" y="898" text-anchor="middle" font-size="8.5" fill="#334155">0</text>
+  <path d="M 696.0 866.0 A 10 10 0 0 1 703.1 868.9 L 699.5 872.5 A 5.0 5.0 0 0 0 696.0 871.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 703.1 868.9 A 10 10 0 0 1 706.0 876.0 L 701.0 876.0 A 5.0 5.0 0 0 0 699.5 872.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 706.0 876.0 A 10 10 0 0 1 703.1 883.1 L 699.5 879.5 A 5.0 5.0 0 0 0 701.0 876.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 703.1 883.1 A 10 10 0 0 1 696.0 886.0 L 696.0 881.0 A 5.0 5.0 0 0 0 699.5 879.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 696.0 886.0 A 10 10 0 0 1 688.9 883.1 L 692.5 879.5 A 5.0 5.0 0 0 0 696.0 881.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 688.9 883.1 A 10 10 0 0 1 686.0 876.0 L 691.0 876.0 A 5.0 5.0 0 0 0 692.5 879.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 686.0 876.0 A 10 10 0 0 1 688.9 868.9 L 692.5 872.5 A 5.0 5.0 0 0 0 691.0 876.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 688.9 868.9 A 10 10 0 0 1 696.0 866.0 L 696.0 871.0 A 5.0 5.0 0 0 0 692.5 872.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="696" y="898" text-anchor="middle" font-size="8.5" fill="#334155">1</text>
+  <path d="M 720.0 866.0 A 10 10 0 0 1 727.1 868.9 L 723.5 872.5 A 5.0 5.0 0 0 0 720.0 871.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 727.1 868.9 A 10 10 0 0 1 730.0 876.0 L 725.0 876.0 A 5.0 5.0 0 0 0 723.5 872.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 730.0 876.0 A 10 10 0 0 1 727.1 883.1 L 723.5 879.5 A 5.0 5.0 0 0 0 725.0 876.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 727.1 883.1 A 10 10 0 0 1 720.0 886.0 L 720.0 881.0 A 5.0 5.0 0 0 0 723.5 879.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 720.0 886.0 A 10 10 0 0 1 712.9 883.1 L 716.5 879.5 A 5.0 5.0 0 0 0 720.0 881.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 712.9 883.1 A 10 10 0 0 1 710.0 876.0 L 715.0 876.0 A 5.0 5.0 0 0 0 716.5 879.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 710.0 876.0 A 10 10 0 0 1 712.9 868.9 L 716.5 872.5 A 5.0 5.0 0 0 0 715.0 876.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 712.9 868.9 A 10 10 0 0 1 720.0 866.0 L 720.0 871.0 A 5.0 5.0 0 0 0 716.5 872.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="720" y="898" text-anchor="middle" font-size="8.5" fill="#334155">2</text>
+  <path d="M 744.0 866.0 A 10 10 0 0 1 751.1 868.9 L 747.5 872.5 A 5.0 5.0 0 0 0 744.0 871.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 751.1 868.9 A 10 10 0 0 1 754.0 876.0 L 749.0 876.0 A 5.0 5.0 0 0 0 747.5 872.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 754.0 876.0 A 10 10 0 0 1 751.1 883.1 L 747.5 879.5 A 5.0 5.0 0 0 0 749.0 876.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 751.1 883.1 A 10 10 0 0 1 744.0 886.0 L 744.0 881.0 A 5.0 5.0 0 0 0 747.5 879.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 744.0 886.0 A 10 10 0 0 1 736.9 883.1 L 740.5 879.5 A 5.0 5.0 0 0 0 744.0 881.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 736.9 883.1 A 10 10 0 0 1 734.0 876.0 L 739.0 876.0 A 5.0 5.0 0 0 0 740.5 879.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 734.0 876.0 A 10 10 0 0 1 736.9 868.9 L 740.5 872.5 A 5.0 5.0 0 0 0 739.0 876.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 736.9 868.9 A 10 10 0 0 1 744.0 866.0 L 744.0 871.0 A 5.0 5.0 0 0 0 740.5 872.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="744" y="898" text-anchor="middle" font-size="8.5" fill="#334155">3</text>
+  <path d="M 506.0 863.0 A 13 13 0 0 1 515.2 866.8 L 510.6 871.4 A 6.5 6.5 0 0 0 506.0 869.5 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 515.2 866.8 A 13 13 0 0 1 519.0 876.0 L 512.5 876.0 A 6.5 6.5 0 0 0 510.6 871.4 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 519.0 876.0 A 13 13 0 0 1 515.2 885.2 L 510.6 880.6 A 6.5 6.5 0 0 0 512.5 876.0 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 515.2 885.2 A 13 13 0 0 1 506.0 889.0 L 506.0 882.5 A 6.5 6.5 0 0 0 510.6 880.6 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 506.0 889.0 A 13 13 0 0 1 496.8 885.2 L 501.4 880.6 A 6.5 6.5 0 0 0 506.0 882.5 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 496.8 885.2 A 13 13 0 0 1 493.0 876.0 L 499.5 876.0 A 6.5 6.5 0 0 0 501.4 880.6 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 493.0 876.0 A 13 13 0 0 1 496.8 866.8 L 501.4 871.4 A 6.5 6.5 0 0 0 499.5 876.0 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 496.8 866.8 A 13 13 0 0 1 506.0 863.0 L 506.0 869.5 A 6.5 6.5 0 0 0 501.4 871.4 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="506" y="901" text-anchor="middle" font-size="8.5" fill="#334155">1</text>
+  <path d="M 550.0 863.0 A 13 13 0 0 1 559.2 866.8 L 554.6 871.4 A 6.5 6.5 0 0 0 550.0 869.5 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 559.2 866.8 A 13 13 0 0 1 563.0 876.0 L 556.5 876.0 A 6.5 6.5 0 0 0 554.6 871.4 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 563.0 876.0 A 13 13 0 0 1 559.2 885.2 L 554.6 880.6 A 6.5 6.5 0 0 0 556.5 876.0 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 559.2 885.2 A 13 13 0 0 1 550.0 889.0 L 550.0 882.5 A 6.5 6.5 0 0 0 554.6 880.6 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 550.0 889.0 A 13 13 0 0 1 540.8 885.2 L 545.4 880.6 A 6.5 6.5 0 0 0 550.0 882.5 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 540.8 885.2 A 13 13 0 0 1 537.0 876.0 L 543.5 876.0 A 6.5 6.5 0 0 0 545.4 880.6 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 537.0 876.0 A 13 13 0 0 1 540.8 866.8 L 545.4 871.4 A 6.5 6.5 0 0 0 543.5 876.0 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 540.8 866.8 A 13 13 0 0 1 550.0 863.0 L 550.0 869.5 A 6.5 6.5 0 0 0 545.4 871.4 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="550" y="901" text-anchor="middle" font-size="8.5" fill="#334155">2</text>
+  <path d="M 594.0 863.0 A 13 13 0 0 1 603.2 866.8 L 598.6 871.4 A 6.5 6.5 0 0 0 594.0 869.5 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 603.2 866.8 A 13 13 0 0 1 607.0 876.0 L 600.5 876.0 A 6.5 6.5 0 0 0 598.6 871.4 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 607.0 876.0 A 13 13 0 0 1 603.2 885.2 L 598.6 880.6 A 6.5 6.5 0 0 0 600.5 876.0 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 603.2 885.2 A 13 13 0 0 1 594.0 889.0 L 594.0 882.5 A 6.5 6.5 0 0 0 598.6 880.6 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 594.0 889.0 A 13 13 0 0 1 584.8 885.2 L 589.4 880.6 A 6.5 6.5 0 0 0 594.0 882.5 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 584.8 885.2 A 13 13 0 0 1 581.0 876.0 L 587.5 876.0 A 6.5 6.5 0 0 0 589.4 880.6 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 581.0 876.0 A 13 13 0 0 1 584.8 866.8 L 589.4 871.4 A 6.5 6.5 0 0 0 587.5 876.0 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 584.8 866.8 A 13 13 0 0 1 594.0 863.0 L 594.0 869.5 A 6.5 6.5 0 0 0 589.4 871.4 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="594" y="901" text-anchor="middle" font-size="8.5" fill="#334155">3</text>
+  <path d="M 280 321 L 474 321" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <text x="380" y="312" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">2. takes the skb</text>
+  <path d="M 280 441 L 474 441" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <text x="380" y="432" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">3. adds the</text>
+  <text x="380" y="458" text-anchor="middle" font-size="9.5" fill="#334155">headers</text>
+  <path d="M 280 565 L 474 565" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <text x="380" y="556" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">4. queues and</text>
+  <text x="380" y="582" text-anchor="middle" font-size="9.5" fill="#334155">takes the skb</text>
+  <path d="M 280 692 L 582 692" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <text x="380" y="683" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">5. writes desc 3</text>
+  <path d="M 280 815 L 840 815 L 840 679 L 832 679" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <text x="560" y="808" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">11. unmaps the data, frees the clone</text>
+  <path d="M 710 176 L 710 266" fill="none" stroke="#2f5f99" stroke-width="6" marker-end="url(#thick)"/>
+  <text x="720" y="214" text-anchor="start" font-size="10" font-weight="600" fill="#2f5f99">1. the data is</text>
+  <text x="720" y="228" text-anchor="start" font-size="10" font-weight="600" fill="#2f5f99">copied down</text>
+  <rect x="470" y="954" width="376" height="32" rx="4" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+  <text x="575" y="974" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">memory controller</text>
+  <rect x="46" y="994" width="800" height="48" rx="4" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+  <text x="82" y="1014" text-anchor="middle" font-size="10" font-weight="600" fill="#1e293b">PCIe root</text>
+  <text x="82" y="1027" text-anchor="middle" font-size="10" font-weight="600" fill="#1e293b">complex</text>
+  <rect x="470" y="1000" width="368" height="36" rx="3" fill="#fef9c3" stroke="#a16207" stroke-width="1.5"/>
+  <text x="654" y="1015" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1e293b">IOMMU: translates the addresses of</text>
+  <text x="654" y="1028" text-anchor="middle" font-size="9.5" fill="#334155">the card's DMA reads into RAM addresses</text>
+  <rect x="110" y="1100" width="750" height="140" rx="6" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+  <text x="160" y="1118" text-anchor="start" font-size="11" font-weight="600" fill="#1e293b">The network card</text>
+  <rect x="130" y="1124" width="190" height="60" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="225.0" y="1137" text-anchor="middle" font-size="10" font-weight="600" fill="#1e293b">MSI-X table</text>
+  <rect x="138.0" y="1142" width="40.5" height="14" rx="2" fill="#4F81BD" stroke="#2f5f99" stroke-width="1"/>
+  <text x="158.25" y="1152.5" text-anchor="middle" font-size="8.5" font-weight="600" fill="#ffffff">queue 0</text>
+  <rect x="182.5" y="1142" width="40.5" height="14" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="202.75" y="1152.5" text-anchor="middle" font-size="8.5" fill="#334155">queue 1</text>
+  <rect x="227.0" y="1142" width="40.5" height="14" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="247.25" y="1152.5" text-anchor="middle" font-size="8.5" fill="#334155">queue 2</text>
+  <rect x="271.5" y="1142" width="40.5" height="14" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="291.75" y="1152.5" text-anchor="middle" font-size="8.5" fill="#334155">queue 3</text>
+  <text x="225.0" y="1180" text-anchor="middle" font-size="8.5" fill="#334155">one interrupt per RX/TX pair</text>
+  <rect x="330" y="1124" width="230" height="60" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="445.0" y="1137" text-anchor="middle" font-size="10" font-weight="600" fill="#1e293b">registers of each queue</text>
+  <rect x="338.0" y="1142" width="50.5" height="14" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="363.25" y="1152.5" text-anchor="middle" font-size="8.5" fill="#334155">RX 0</text>
+  <rect x="392.5" y="1142" width="50.5" height="14" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="417.75" y="1152.5" text-anchor="middle" font-size="8.5" fill="#334155">RX 1</text>
+  <rect x="447.0" y="1142" width="50.5" height="14" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="472.25" y="1152.5" text-anchor="middle" font-size="8.5" fill="#334155">RX 2</text>
+  <rect x="501.5" y="1142" width="50.5" height="14" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="526.75" y="1152.5" text-anchor="middle" font-size="8.5" fill="#334155">RX 3</text>
+  <rect x="338.0" y="1158" width="50.5" height="14" rx="2" fill="#4F81BD" stroke="#2f5f99" stroke-width="1"/>
+  <text x="363.25" y="1168.5" text-anchor="middle" font-size="8.5" font-weight="600" fill="#ffffff">TX 0</text>
+  <rect x="392.5" y="1158" width="50.5" height="14" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="417.75" y="1168.5" text-anchor="middle" font-size="8.5" fill="#334155">TX 1</text>
+  <rect x="447.0" y="1158" width="50.5" height="14" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="472.25" y="1168.5" text-anchor="middle" font-size="8.5" fill="#334155">TX 2</text>
+  <rect x="501.5" y="1158" width="50.5" height="14" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="526.75" y="1168.5" text-anchor="middle" font-size="8.5" fill="#334155">TX 3</text>
+  <text x="445.0" y="1180" text-anchor="middle" font-size="8.5" fill="#334155">doorbell (6), interrupt mask</text>
+  <rect x="130" y="1190" width="115" height="36" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="187.5" y="1206.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">PHY, MAC</text>
+  <text x="187.5" y="1220.0" text-anchor="middle" font-size="9.5" fill="#334155">sends the frame</text>
+  <rect x="270" y="1190" width="115" height="36" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="327.5" y="1206.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">packet buffer</text>
+  <text x="327.5" y="1220.0" text-anchor="middle" font-size="9.5" fill="#334155">holds the frame</text>
+  <rect x="620" y="1130" width="220" height="96" rx="3" fill="#ffffff" stroke="#4f46e5" stroke-width="1.2"/>
+  <text x="730.0" y="1176.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">DMA engine</text>
+  <text x="730.0" y="1190.0" text-anchor="middle" font-size="9.5" fill="#334155">reads descriptors and data</text>
+  <path d="M 618 1206 L 387 1206" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <path d="M 268 1206 L 247 1206" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <ellipse cx="62" cy="1206" rx="34" ry="20" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <text x="62" y="1210" text-anchor="middle" font-size="10" font-weight="600" fill="#1e293b">Network</text>
+  <path d="M 128 1206 L 98 1206" fill="none" stroke="#2f5f99" stroke-width="6" marker-end="url(#thick)"/>
+  <text x="62" y="1248" text-anchor="middle" font-size="10" font-weight="600" fill="#2f5f99">9. it leaves</text>
+  <path d="M 650 762 L 650 1128" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <text x="642" y="1072" text-anchor="end" font-size="10" font-weight="600" fill="#475569">7. reads desc 3:</text>
+  <text x="642" y="1085" text-anchor="end" font-size="9.5" fill="#334155">where the data is</text>
+  <path d="M 778 746 L 778 1126" fill="none" stroke="#2f5f99" stroke-width="6" marker-end="url(#thick)"/>
+  <text x="788" y="1072" text-anchor="start" font-size="10" font-weight="600" fill="#2f5f99">8. reads</text>
+  <text x="788" y="1085" text-anchor="start" font-size="10" font-weight="600" fill="#2f5f99">the data</text>
+  <path d="M 280 704 L 300 704 L 300 1094 L 440 1094 L 440 1128" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <text x="310" y="1072" text-anchor="start" font-size="10" font-weight="600" fill="#475569">6. the doorbell:</text>
+  <text x="310" y="1085" text-anchor="start" font-size="9.5" fill="#334155">the new tail</text>
+  <path d="M 141 1128 L 141 924" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#irq)"/>
+  <text x="151" y="1066" text-anchor="start" font-size="10" font-weight="600" fill="#b45309">10. MSI-X: the card</text>
+  <text x="151" y="1079" text-anchor="start" font-size="10" font-weight="600" fill="#b45309">has sent them</text>
+  <path d="M 40 1282 L 90 1282" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
+  <text x="100" y="1286" text-anchor="start" font-size="13" fill="#1e293b">commands and addresses</text>
+  <path d="M 270 1282 L 320 1282" stroke="#2f5f99" stroke-width="6" marker-end="url(#thick)"/>
+  <text x="330" y="1286" text-anchor="start" font-size="13" fill="#1e293b">data</text>
+  <path d="M 390 1282 L 440 1282" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#irq)"/>
+  <text x="450" y="1286" text-anchor="start" font-size="13" fill="#1e293b">interrupts</text>
+  <rect x="540" y="1277" width="16" height="12" rx="2" fill="#f0fdf4" stroke="#15803d" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="562" y="1287" text-anchor="start" font-size="12" fill="#334155">NAPI</text>
+  <rect x="620" y="1277" width="16" height="12" rx="2" fill="#4F81BD" stroke="#2f5f99" stroke-width="1"/>
+  <text x="642" y="1287" text-anchor="start" font-size="12" fill="#334155">code that runs</text>
+  <rect x="750" y="1277" width="16" height="12" rx="2" fill="#4BACC6" stroke="#3a8fa6" stroke-width="1"/>
+  <text x="772" y="1287" text-anchor="start" font-size="12" fill="#334155">packet data</text>
+  <rect x="40" y="1300" width="44" height="13" rx="6" fill="#9d174d" stroke="#9d174d" stroke-width="1"/>
+  <text x="62" y="1310" text-anchor="middle" font-size="9" font-weight="600" fill="#ffffff">driver</text>
+  <text x="92" y="1310" text-anchor="start" font-size="12" fill="#334155">the network driver's own code; the rest of the code is the kernel's</text>
+</svg>

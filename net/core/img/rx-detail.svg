@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 1220" width="880" height="1220" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
-  <title>Receiving a packet: the card at the bottom, the CPU on the left and RAM on the right, with kernel memory and the program's user memory. The CPU chip also has a strip along the bottom, under RAM, with the PCIe root complex, its IOMMU and the memory controller: everything the card sends goes through it. The card: 1, a frame arrives and RSS picks queue 0; 2, the DMA engine reads desc 3 of the RX ring, which holds only the address of buf 3, 0x8000; 3, it writes the packet to 0x8000, into buf 3; 4, MSI-X: it writes a vector to the local APIC of core 0, through the root complex, and masks queue 0. Core 0, from the bottom up: 5, the local APIC of core 0 passes vector 0x41 to the core; the core itself saves the program, reads IDT[0x41], a table in kernel memory, and jumps to the handler; the hard interrupt, ena_intr_msix_io(), calls napi_schedule() and takes no packet: it puts queue 0's napi_struct, whose poll is ena_io_poll, on CPU 0's poll list and sets NET_RX in the pending softirqs, both in a box in RAM labelled NAPI: CPU 0 to do for the softirq; on the way out of the interrupt, NET_RX starts the softirq; 6, net_rx_action() reads the poll list and finds queue 0; it calls queue 0's poll(); 7, ena_io_poll() polls the RX ring for new packets and takes up to 64, makes an skb for buf 3, which points into the buffer without copying it, and refills the ring, and returns; net_rx_action() calls it again while the ring has packets, with no interrupt, which is the polling, and queue 0 is unmasked when the ring is empty; 8, IP, ip_rcv(), reads the headers; 9, TCP, tcp_v4_rcv() and tcp_queue_rcv(), adds the skb to the receive queue of the struct sock; 10, it wakes the program on core 1. Core 1: 11, read() enters the kernel, and tcp_recvmsg() copies the data up into the program's buffer in user memory. NAPI, marked in green: napi_schedule() in the handler, the poll list and NET_RX bit in RAM, net_rx_action() and the driver's poll(). The network driver's own code, tagged driver: the handler ena_intr_msix_io() (5) and the poll function ena_io_poll() (7)</title>
+  <title>Receiving a packet: the card at the bottom, the CPU on the left and RAM on the right, with kernel memory and the program's user memory; the CPU chip's strip along the bottom holds the PCIe root complex, its IOMMU and the memory controller, which everything the card sends goes through. The card: 1, a frame arrives and RSS picks queue 0; 2, the DMA engine reads desc 3 of the RX ring, which holds only the address of buf 3, 0x8000; 3, it writes the packet to 0x8000, into buf 3; 4, MSI-X: it writes a vector to the local APIC of core 0 and masks queue 0. Core 0, from the bottom up: 5, core 0 itself saves the program, reads IDT[0x41], a table in kernel memory, and jumps to the handler; 6, the driver's handler, ena_intr_msix_io(), takes no packet and calls napi_schedule(), which puts queue 0's napi_struct on CPU 0's poll list and sets NET_RX in the pending softirqs, and on its way out the interrupt runs NET_RX; 7, net_rx_action() reads the poll list, finds queue 0 and calls its poll(); 8, the driver's ena_io_poll() polls the ring for new packets; 9, it makes an skb for buf 3, which points into the buffer without copying it, refills the ring and returns, and net_rx_action() calls it again while the ring has packets, which is the polling, until the ring is empty and queue 0 is unmasked; 10, IP, ip_rcv(), reads the headers; 11, TCP adds the skb to the receive queue of the struct sock; 12, it wakes the program on core 1. Core 1: 13, read() enters the kernel, and tcp_recvmsg() copies the data up into the program's buffer. The card has as many receive queues as send queues, RX 0 to 3 and TX 0 to 3 here; each queue has its registers on the card and its ring in RAM, and each RX/TX pair one MSI-X entry. RSS picks a receive queue for each packet, and the picture follows RX queue 0; the TX queues and rings, drawn dimmed, are not used when receiving. NAPI is marked in green, and the network driver's own code, steps 6, 8 and 9, with a driver tag</title>
   <defs>
     <marker id="thin" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
     <marker id="thick" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f5f99"/></marker>
@@ -170,7 +170,7 @@
   <rect x="46" y="84" width="248" height="118" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
   <text x="56" y="101" text-anchor="start" font-size="10.5" font-weight="600" fill="#1e293b">core 1: the program</text>
   <rect x="58" y="110" width="224" height="82" rx="4" fill="#4F81BD" stroke="#2f5f99" stroke-width="1"/>
-  <text x="170.0" y="141.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">11. read(fd, buf, n)</text>
+  <text x="170.0" y="141.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">13. read(fd, buf, n)</text>
   <text x="170.0" y="155.0" text-anchor="middle" font-size="9.5" fill="#ffffff">a system call, into the kernel:</text>
   <text x="170.0" y="169.0" text-anchor="middle" font-size="9.5" fill="#ffffff">tcp_recvmsg() copies the data</text>
   <rect x="46" y="226" width="248" height="586" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
@@ -178,21 +178,21 @@
   <rect x="54" y="256" width="232" height="410" rx="5" fill="#fffbeb" stroke="#b45309" stroke-width="1.2" stroke-dasharray="5 4"/>
   <text x="64" y="274" text-anchor="start" font-size="10" font-weight="600" fill="#b45309">NET_RX softirq</text>
   <rect x="64" y="300" width="214" height="58" rx="4" fill="#4F81BD" stroke="#2f5f99" stroke-width="1"/>
-  <text x="171.0" y="326.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">9. TCP</text>
+  <text x="171.0" y="326.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">11. TCP</text>
   <text x="171.0" y="340.0" text-anchor="middle" font-size="9.5" fill="#ffffff">tcp_v4_rcv(), tcp_queue_rcv()</text>
   <rect x="64" y="392" width="214" height="44" rx="4" fill="#4F81BD" stroke="#2f5f99" stroke-width="1"/>
-  <text x="171.0" y="411.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">8. IP</text>
+  <text x="171.0" y="411.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">10. IP</text>
   <text x="171.0" y="425.0" text-anchor="middle" font-size="9.5" fill="#ffffff">ip_rcv()</text>
   <rect x="58" y="446" width="224" height="214" rx="5" fill="#f0fdf4" stroke="#15803d" stroke-width="2" stroke-dasharray="5 3"/>
   <text x="276" y="460" text-anchor="end" font-size="10.5" font-weight="600" fill="#15803d">NAPI</text>
   <rect x="66" y="456" width="44" height="13" rx="6" fill="#9d174d" stroke="#9d174d" stroke-width="1"/>
   <text x="88" y="466" text-anchor="middle" font-size="9" font-weight="600" fill="#ffffff">driver</text>
   <rect x="64" y="470" width="214" height="58" rx="4" fill="#4F81BD" stroke="#2f5f99" stroke-width="1"/>
-  <text x="171.0" y="489.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">7. ena_io_poll()</text>
+  <text x="171.0" y="489.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">8, 9. ena_io_poll()</text>
   <text x="171.0" y="503.0" text-anchor="middle" font-size="9.5" fill="#ffffff">queue 0's NAPI poll(): up to 64</text>
   <text x="171.0" y="517.0" text-anchor="middle" font-size="9.5" fill="#ffffff">packets, then refills the ring</text>
   <rect x="64" y="604" width="214" height="52" rx="4" fill="#4F81BD" stroke="#2f5f99" stroke-width="1"/>
-  <text x="171.0" y="627.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">6. net_rx_action()</text>
+  <text x="171.0" y="627.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">7. net_rx_action()</text>
   <text x="171.0" y="641.0" text-anchor="middle" font-size="9.5" fill="#ffffff">reads the poll list</text>
   <path d="M 171 468 L 171 438" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
   <path d="M 171 390 L 171 360" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
@@ -206,7 +206,7 @@
   <rect x="62" y="676" width="44" height="13" rx="6" fill="#9d174d" stroke="#9d174d" stroke-width="1"/>
   <text x="84" y="686" text-anchor="middle" font-size="9" font-weight="600" fill="#ffffff">driver</text>
   <rect x="64" y="690" width="214" height="50" rx="4" fill="#4F81BD" stroke="#2f5f99" stroke-width="1"/>
-  <text x="171.0" y="705.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">5. ena_intr_msix_io()</text>
+  <text x="171.0" y="705.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">6. ena_intr_msix_io()</text>
   <text x="171.0" y="719.0" text-anchor="middle" font-size="9.5" fill="#ffffff"></text>
   <text x="171.0" y="733.0" text-anchor="middle" font-size="9.5" fill="#ffffff"></text>
   <rect x="96" y="714" width="150" height="20" rx="3" fill="#f0fdf4" stroke="#15803d" stroke-width="2" stroke-dasharray="5 3"/>
@@ -218,12 +218,12 @@
   <text x="110.0" y="797.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">local APIC</text>
   <path d="M 156 793 L 170 793" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
   <rect x="172" y="772" width="106" height="36" rx="3" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
-  <text x="225" y="787" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1e293b">core 0 itself</text>
+  <text x="225" y="787" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1e293b">5. core 0 itself</text>
   <text x="225" y="800" text-anchor="middle" font-size="9" fill="#334155">saves, reads the IDT</text>
   <path d="M 225 770 L 225 742" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
   <text x="219" y="762" text-anchor="end" font-size="9" font-weight="600" fill="#475569">jumps</text>
   <path d="M 250 298 L 250 194" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
-  <text x="242" y="218" text-anchor="end" font-size="10" font-weight="600" fill="#475569">10. wakes</text>
+  <text x="242" y="218" text-anchor="end" font-size="10" font-weight="600" fill="#475569">12. wakes</text>
   <rect x="450" y="56" width="410" height="770" rx="4" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
   <path d="M 458 826 L 458 832" stroke="#94a3b8" stroke-width="2"/>
   <path d="M 466 826 L 466 832" stroke="#94a3b8" stroke-width="2"/>
@@ -322,7 +322,7 @@
   <text x="540" y="799" text-anchor="middle" font-size="9" fill="#334155">→ common_interrupt()</text>
   <path d="M 280 790 L 480 790" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
   <text x="380" y="782" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">5. reads IDT[0x41]</text>
-  <text x="664" y="584" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">RX ring</text>
+  <text x="664" y="584" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">RX ring of RX 0</text>
   <text x="664" y="598" text-anchor="middle" font-size="9" fill="#334155">addresses of buffers</text>
   <text x="797" y="584" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">buffers</text>
   <text x="797" y="598" text-anchor="middle" font-size="9" fill="#334155">the packets</text>
@@ -352,26 +352,88 @@
   <rect x="752" y="714" width="90" height="28" rx="2" fill="#ffffff" stroke="#2f5f99" stroke-width="2"/>
   <text x="797" y="732" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1e293b">buf 3: 0x8000</text>
   <path d="M 686.2 737.6 L 750 728" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
-  <text x="714" y="760" text-anchor="middle" font-size="9" fill="#334155">desc 3 → buf 3</text>
+  <text x="612" y="764" text-anchor="start" font-size="9" font-weight="600" fill="#334155">RX 1 to 3:</text>
+  <path d="M 625.0 771.0 A 13 13 0 0 1 634.2 774.8 L 629.6 779.4 A 6.5 6.5 0 0 0 625.0 777.5 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 634.2 774.8 A 13 13 0 0 1 638.0 784.0 L 631.5 784.0 A 6.5 6.5 0 0 0 629.6 779.4 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 638.0 784.0 A 13 13 0 0 1 634.2 793.2 L 629.6 788.6 A 6.5 6.5 0 0 0 631.5 784.0 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 634.2 793.2 A 13 13 0 0 1 625.0 797.0 L 625.0 790.5 A 6.5 6.5 0 0 0 629.6 788.6 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 625.0 797.0 A 13 13 0 0 1 615.8 793.2 L 620.4 788.6 A 6.5 6.5 0 0 0 625.0 790.5 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 615.8 793.2 A 13 13 0 0 1 612.0 784.0 L 618.5 784.0 A 6.5 6.5 0 0 0 620.4 788.6 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 612.0 784.0 A 13 13 0 0 1 615.8 774.8 L 620.4 779.4 A 6.5 6.5 0 0 0 618.5 784.0 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 615.8 774.8 A 13 13 0 0 1 625.0 771.0 L 625.0 777.5 A 6.5 6.5 0 0 0 620.4 779.4 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="625" y="809" text-anchor="middle" font-size="8.5" fill="#334155">1</text>
+  <path d="M 655.0 771.0 A 13 13 0 0 1 664.2 774.8 L 659.6 779.4 A 6.5 6.5 0 0 0 655.0 777.5 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 664.2 774.8 A 13 13 0 0 1 668.0 784.0 L 661.5 784.0 A 6.5 6.5 0 0 0 659.6 779.4 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 668.0 784.0 A 13 13 0 0 1 664.2 793.2 L 659.6 788.6 A 6.5 6.5 0 0 0 661.5 784.0 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 664.2 793.2 A 13 13 0 0 1 655.0 797.0 L 655.0 790.5 A 6.5 6.5 0 0 0 659.6 788.6 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 655.0 797.0 A 13 13 0 0 1 645.8 793.2 L 650.4 788.6 A 6.5 6.5 0 0 0 655.0 790.5 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 645.8 793.2 A 13 13 0 0 1 642.0 784.0 L 648.5 784.0 A 6.5 6.5 0 0 0 650.4 788.6 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 642.0 784.0 A 13 13 0 0 1 645.8 774.8 L 650.4 779.4 A 6.5 6.5 0 0 0 648.5 784.0 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 645.8 774.8 A 13 13 0 0 1 655.0 771.0 L 655.0 777.5 A 6.5 6.5 0 0 0 650.4 779.4 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="655" y="809" text-anchor="middle" font-size="8.5" fill="#334155">2</text>
+  <path d="M 685.0 771.0 A 13 13 0 0 1 694.2 774.8 L 689.6 779.4 A 6.5 6.5 0 0 0 685.0 777.5 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 694.2 774.8 A 13 13 0 0 1 698.0 784.0 L 691.5 784.0 A 6.5 6.5 0 0 0 689.6 779.4 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 698.0 784.0 A 13 13 0 0 1 694.2 793.2 L 689.6 788.6 A 6.5 6.5 0 0 0 691.5 784.0 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 694.2 793.2 A 13 13 0 0 1 685.0 797.0 L 685.0 790.5 A 6.5 6.5 0 0 0 689.6 788.6 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 685.0 797.0 A 13 13 0 0 1 675.8 793.2 L 680.4 788.6 A 6.5 6.5 0 0 0 685.0 790.5 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 675.8 793.2 A 13 13 0 0 1 672.0 784.0 L 678.5 784.0 A 6.5 6.5 0 0 0 680.4 788.6 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 672.0 784.0 A 13 13 0 0 1 675.8 774.8 L 680.4 779.4 A 6.5 6.5 0 0 0 678.5 784.0 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 675.8 774.8 A 13 13 0 0 1 685.0 771.0 L 685.0 777.5 A 6.5 6.5 0 0 0 680.4 779.4 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="685" y="809" text-anchor="middle" font-size="8.5" fill="#334155">3</text>
+  <text x="708" y="764" text-anchor="start" font-size="9" font-weight="600" fill="#334155">TX 0 to 3:</text>
+  <path d="M 714.0 775.0 A 9 9 0 0 1 720.4 777.6 L 717.2 780.8 A 4.5 4.5 0 0 0 714.0 779.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 720.4 777.6 A 9 9 0 0 1 723.0 784.0 L 718.5 784.0 A 4.5 4.5 0 0 0 717.2 780.8 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 723.0 784.0 A 9 9 0 0 1 720.4 790.4 L 717.2 787.2 A 4.5 4.5 0 0 0 718.5 784.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 720.4 790.4 A 9 9 0 0 1 714.0 793.0 L 714.0 788.5 A 4.5 4.5 0 0 0 717.2 787.2 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 714.0 793.0 A 9 9 0 0 1 707.6 790.4 L 710.8 787.2 A 4.5 4.5 0 0 0 714.0 788.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 707.6 790.4 A 9 9 0 0 1 705.0 784.0 L 709.5 784.0 A 4.5 4.5 0 0 0 710.8 787.2 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 705.0 784.0 A 9 9 0 0 1 707.6 777.6 L 710.8 780.8 A 4.5 4.5 0 0 0 709.5 784.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 707.6 777.6 A 9 9 0 0 1 714.0 775.0 L 714.0 779.5 A 4.5 4.5 0 0 0 710.8 780.8 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="714" y="805" text-anchor="middle" font-size="8.5" fill="#334155">0</text>
+  <path d="M 736.0 775.0 A 9 9 0 0 1 742.4 777.6 L 739.2 780.8 A 4.5 4.5 0 0 0 736.0 779.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 742.4 777.6 A 9 9 0 0 1 745.0 784.0 L 740.5 784.0 A 4.5 4.5 0 0 0 739.2 780.8 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 745.0 784.0 A 9 9 0 0 1 742.4 790.4 L 739.2 787.2 A 4.5 4.5 0 0 0 740.5 784.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 742.4 790.4 A 9 9 0 0 1 736.0 793.0 L 736.0 788.5 A 4.5 4.5 0 0 0 739.2 787.2 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 736.0 793.0 A 9 9 0 0 1 729.6 790.4 L 732.8 787.2 A 4.5 4.5 0 0 0 736.0 788.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 729.6 790.4 A 9 9 0 0 1 727.0 784.0 L 731.5 784.0 A 4.5 4.5 0 0 0 732.8 787.2 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 727.0 784.0 A 9 9 0 0 1 729.6 777.6 L 732.8 780.8 A 4.5 4.5 0 0 0 731.5 784.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 729.6 777.6 A 9 9 0 0 1 736.0 775.0 L 736.0 779.5 A 4.5 4.5 0 0 0 732.8 780.8 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="736" y="805" text-anchor="middle" font-size="8.5" fill="#334155">1</text>
+  <path d="M 758.0 775.0 A 9 9 0 0 1 764.4 777.6 L 761.2 780.8 A 4.5 4.5 0 0 0 758.0 779.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 764.4 777.6 A 9 9 0 0 1 767.0 784.0 L 762.5 784.0 A 4.5 4.5 0 0 0 761.2 780.8 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 767.0 784.0 A 9 9 0 0 1 764.4 790.4 L 761.2 787.2 A 4.5 4.5 0 0 0 762.5 784.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 764.4 790.4 A 9 9 0 0 1 758.0 793.0 L 758.0 788.5 A 4.5 4.5 0 0 0 761.2 787.2 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 758.0 793.0 A 9 9 0 0 1 751.6 790.4 L 754.8 787.2 A 4.5 4.5 0 0 0 758.0 788.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 751.6 790.4 A 9 9 0 0 1 749.0 784.0 L 753.5 784.0 A 4.5 4.5 0 0 0 754.8 787.2 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 749.0 784.0 A 9 9 0 0 1 751.6 777.6 L 754.8 780.8 A 4.5 4.5 0 0 0 753.5 784.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 751.6 777.6 A 9 9 0 0 1 758.0 775.0 L 758.0 779.5 A 4.5 4.5 0 0 0 754.8 780.8 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="758" y="805" text-anchor="middle" font-size="8.5" fill="#334155">2</text>
+  <path d="M 780.0 775.0 A 9 9 0 0 1 786.4 777.6 L 783.2 780.8 A 4.5 4.5 0 0 0 780.0 779.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 786.4 777.6 A 9 9 0 0 1 789.0 784.0 L 784.5 784.0 A 4.5 4.5 0 0 0 783.2 780.8 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 789.0 784.0 A 9 9 0 0 1 786.4 790.4 L 783.2 787.2 A 4.5 4.5 0 0 0 784.5 784.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 786.4 790.4 A 9 9 0 0 1 780.0 793.0 L 780.0 788.5 A 4.5 4.5 0 0 0 783.2 787.2 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 780.0 793.0 A 9 9 0 0 1 773.6 790.4 L 776.8 787.2 A 4.5 4.5 0 0 0 780.0 788.5 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 773.6 790.4 A 9 9 0 0 1 771.0 784.0 L 775.5 784.0 A 4.5 4.5 0 0 0 776.8 787.2 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 771.0 784.0 A 9 9 0 0 1 773.6 777.6 L 776.8 780.8 A 4.5 4.5 0 0 0 775.5 784.0 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M 773.6 777.6 A 9 9 0 0 1 780.0 775.0 L 780.0 779.5 A 4.5 4.5 0 0 0 776.8 780.8 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="780" y="805" text-anchor="middle" font-size="8.5" fill="#334155">3</text>
   <path d="M 280 329 L 474 329" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
-  <text x="380" y="320" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">9. adds the skb</text>
+  <text x="380" y="320" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">11. adds the skb</text>
   <path d="M 280 414 L 474 414" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
-  <text x="380" y="405" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">8. reads the</text>
+  <text x="380" y="405" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">10. reads the</text>
   <text x="380" y="431" text-anchor="middle" font-size="9.5" fill="#334155">headers</text>
   <path d="M 280 499 L 474 499" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
-  <text x="380" y="490" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">7. makes an skb</text>
+  <text x="380" y="490" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">9. makes an skb</text>
   <text x="380" y="516" text-anchor="middle" font-size="9.5" fill="#334155">for buf 3</text>
   <path d="M 280 630 L 474 664" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
-  <text x="372" y="628" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">6. finds queue 0</text>
+  <text x="372" y="628" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">7. finds queue 0</text>
   <path d="M 280 711 L 474 711" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
-  <text x="380" y="702" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">5. puts queue 0 on the</text>
+  <text x="380" y="702" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">6. puts queue 0 on the</text>
   <text x="380" y="728" text-anchor="middle" font-size="9.5" fill="#334155">list, sets NET_RX</text>
   <path d="M 280 518 L 300 518 L 300 566 L 712 566 L 712 650" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
-  <text x="580" y="560" text-anchor="middle" font-size="10" font-weight="600" fill="#15803d">7. polls the ring: any new packets?</text>
-  <path d="M 284 146 L 608 146" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#thin)"/>
-  <text x="380" y="138" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">copies into</text>
+  <text x="580" y="560" text-anchor="middle" font-size="10" font-weight="600" fill="#15803d">8. polls the ring: any new packets?</text>
   <path d="M 710 288 L 710 178" fill="none" stroke="#2f5f99" stroke-width="6" marker-end="url(#thick)"/>
-  <text x="720" y="268" text-anchor="start" font-size="10" font-weight="600" fill="#2f5f99">11. the data is</text>
+  <text x="720" y="268" text-anchor="start" font-size="10" font-weight="600" fill="#2f5f99">13. the data is</text>
   <text x="720" y="282" text-anchor="start" font-size="10" font-weight="600" fill="#2f5f99">copied up</text>
   <rect x="470" y="854" width="376" height="32" rx="4" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
   <text x="575" y="874" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">memory controller</text>
@@ -384,21 +446,45 @@
   <g transform="translate(0 180)">
   <rect x="110" y="822" width="750" height="140" rx="6" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
   <text x="330" y="842" text-anchor="start" font-size="11" font-weight="600" fill="#1e293b">The network card</text>
-  <rect x="130" y="852" width="180" height="40" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
-  <text x="220.0" y="870.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">MSI-X table</text>
-  <text x="220.0" y="884.0" text-anchor="middle" font-size="9.5" fill="#334155">queue 0: address, vector</text>
-  <rect x="330" y="852" width="220" height="40" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
-  <text x="440.0" y="870.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">queue 0 registers</text>
-  <text x="440.0" y="884.0" text-anchor="middle" font-size="9.5" fill="#334155">doorbell, interrupt mask (4)</text>
-  <rect x="130" y="908" width="115" height="40" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
-  <text x="187.5" y="926.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">PHY, MAC</text>
-  <text x="187.5" y="940.0" text-anchor="middle" font-size="9.5" fill="#334155">checks the frame</text>
-  <rect x="270" y="908" width="115" height="40" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
-  <text x="327.5" y="926.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">packet buffer</text>
-  <text x="327.5" y="940.0" text-anchor="middle" font-size="9.5" fill="#334155">holds the frame</text>
-  <rect x="410" y="908" width="115" height="40" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
-  <text x="467.5" y="926.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">RSS</text>
-  <text x="467.5" y="940.0" text-anchor="middle" font-size="9.5" fill="#334155">picks queue 0</text>
+  <rect x="130" y="846" width="190" height="60" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="225.0" y="859" text-anchor="middle" font-size="10" font-weight="600" fill="#1e293b">MSI-X table</text>
+  <rect x="138.0" y="864" width="40.5" height="14" rx="2" fill="#4F81BD" stroke="#2f5f99" stroke-width="1"/>
+  <text x="158.25" y="874.5" text-anchor="middle" font-size="8.5" font-weight="600" fill="#ffffff">queue 0</text>
+  <rect x="182.5" y="864" width="40.5" height="14" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="202.75" y="874.5" text-anchor="middle" font-size="8.5" fill="#334155">queue 1</text>
+  <rect x="227.0" y="864" width="40.5" height="14" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="247.25" y="874.5" text-anchor="middle" font-size="8.5" fill="#334155">queue 2</text>
+  <rect x="271.5" y="864" width="40.5" height="14" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="291.75" y="874.5" text-anchor="middle" font-size="8.5" fill="#334155">queue 3</text>
+  <text x="225.0" y="902" text-anchor="middle" font-size="8.5" fill="#334155">one interrupt per RX/TX pair</text>
+  <rect x="330" y="846" width="230" height="60" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="445.0" y="859" text-anchor="middle" font-size="10" font-weight="600" fill="#1e293b">registers of each queue</text>
+  <rect x="338.0" y="864" width="50.5" height="14" rx="2" fill="#4F81BD" stroke="#2f5f99" stroke-width="1"/>
+  <text x="363.25" y="874.5" text-anchor="middle" font-size="8.5" font-weight="600" fill="#ffffff">RX 0</text>
+  <rect x="392.5" y="864" width="50.5" height="14" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="417.75" y="874.5" text-anchor="middle" font-size="8.5" fill="#334155">RX 1</text>
+  <rect x="447.0" y="864" width="50.5" height="14" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="472.25" y="874.5" text-anchor="middle" font-size="8.5" fill="#334155">RX 2</text>
+  <rect x="501.5" y="864" width="50.5" height="14" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="526.75" y="874.5" text-anchor="middle" font-size="8.5" fill="#334155">RX 3</text>
+  <rect x="338.0" y="880" width="50.5" height="14" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="363.25" y="890.5" text-anchor="middle" font-size="8.5" fill="#334155">TX 0</text>
+  <rect x="392.5" y="880" width="50.5" height="14" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="417.75" y="890.5" text-anchor="middle" font-size="8.5" fill="#334155">TX 1</text>
+  <rect x="447.0" y="880" width="50.5" height="14" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="472.25" y="890.5" text-anchor="middle" font-size="8.5" fill="#334155">TX 2</text>
+  <rect x="501.5" y="880" width="50.5" height="14" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="526.75" y="890.5" text-anchor="middle" font-size="8.5" fill="#334155">TX 3</text>
+  <text x="445.0" y="902" text-anchor="middle" font-size="8.5" fill="#334155">doorbell, interrupt mask (4)</text>
+  <rect x="130" y="912" width="115" height="36" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="187.5" y="928.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">PHY, MAC</text>
+  <text x="187.5" y="942.0" text-anchor="middle" font-size="9.5" fill="#334155">checks the frame</text>
+  <rect x="270" y="912" width="115" height="36" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="327.5" y="928.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">packet buffer</text>
+  <text x="327.5" y="942.0" text-anchor="middle" font-size="9.5" fill="#334155">holds the frame</text>
+  <rect x="410" y="912" width="115" height="36" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="467.5" y="928.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">RSS</text>
+  <text x="467.5" y="942.0" text-anchor="middle" font-size="9.5" fill="#334155">picks one: RX 0</text>
   <rect x="620" y="852" width="220" height="96" rx="3" fill="#ffffff" stroke="#4f46e5" stroke-width="1.2"/>
   <text x="730.0" y="898.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">DMA engine</text>
   <text x="730.0" y="912.0" text-anchor="middle" font-size="9.5" fill="#334155">reads descriptors, writes packets</text>
